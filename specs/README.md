@@ -30,7 +30,7 @@ Use the existing GitHub organization and Project. Create issues `A1…E4` with o
 | A + D | Add `expo-location` and `react-native-maps` with `pnpm exec expo install` from `App/`; retain Expo Router and NativeWind. Use `Linking` if external directions help. | Prove tiles and location on signed Android 13 APK; confirm provider access/quota and restrict key to the package and signing fingerprint. |
 | B | Go/Gin, `pgx/v5`, `golang-jwt/jwt/v5`, pinned Goose CLI, Go `testing`/`httptest`. Proposed: Supabase for managed Postgres and anonymous Auth only. | Verify real anonymous token and database connection in staging. Gin owns all Gem rules. No ORM, Redis or separate admin frontend for pilot. |
 | C + E | Retain AsyncStorage, i18next, Expo and Supabase SDK for Auth; use built-in `fetch` and local React state. Add compatible `jest`, `jest-expo` and `@types/jest`. | Test critical state and validation with the Expo preset. Run `pnpm exec expo install --check` after native dependencies. |
-| E | Add Expo-compatible `@sentry/react-native` for interaction events and reliability. | Prove both signals from signed APK, separated by environment/release; verify opt-out and payload scrubbing. |
+| B + E | Use a [Gin telemetry collector, InfluxDB and Grafana](telemetry.md) for interaction and API reliability. | Prove both signals from a signed APK; verify release/environment separation, opt-out and replay handling. |
 | D | EAS CLI and standalone APK profile; `eas build --platform android --profile pilot` once configured. | One signed APK per release, install and upgrade from download link on Android 13 without Metro. |
 
 ## Milestones

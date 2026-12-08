@@ -10,3 +10,5 @@
 | A4 — Approach and unlock | Show distance, policy radius and accuracy on locked detail. Emit hunt start only for a deliberate start and give E each real unlock outcome. Use E’s client; pass the unlocked result to C. Keep selected Gem on network failure; return to the map on expiry/hidden and enable retry for poor fix or out-of-range. |
 
 **Evidence:** map and locked-state screenshots, one outdoor inside/outside walkthrough, denial → Settings → resume, empty map, offline retry and expiry while walking. Unit-test stale/poor fixes and error mapping. Check that a user can see the radius rule without onboarding.
+
+**Telemetry:** A3 emits the first resolved permission decision; A4 emits hunts and unlock outcomes using an ephemeral hunt ID and coarse start-distance band. Use E’s adapter and [event contract](telemetry.md).

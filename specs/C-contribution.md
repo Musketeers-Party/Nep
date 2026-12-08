@@ -10,3 +10,5 @@
 | C4 — UX and tests | Compare actual screens with Assignment 2, including contrast, touch targets, compact screen, keyboard and scroll. Test validation, offline draft replay, successful post, duplicate vote, report confirmation and an expired Gem. Help D repeat the distance and vote comprehension questions. |
 
 **Evidence:** signed APK walkthrough of posting and unlocked actions, validation/draft results, actual screenshots and explanations for Figma differences.
+
+**Telemetry:** C2 reports post outcomes and C3 emits confirmed new votes and reports using E’s adapter and [event contract](telemetry.md).

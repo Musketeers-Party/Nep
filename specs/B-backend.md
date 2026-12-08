@@ -8,6 +8,7 @@
 | B2 — Identity and read path | Verify bearer token signature, issuer, audience, expiry and subject using the provider’s public keys, with allowed algorithm and key rotation. Confirm asymmetric signing in staging. Use verified subject for identity, never a user ID supplied by the client. Return bounded live, visible pins without private text. Check fix age, accuracy and distance before recording unlock and returning text. |
 | B3 — Writes and moderation | Validate approved zone, allowed category and trimmed text (proposed max 280 characters). Use author + request ID uniqueness; unchanged retry returns the original result, changed payload conflicts. Gate voting/reporting on recorded unlock and live visibility. Apply a vote and expiry change in one transaction using DB time; return the recorded outcome on same-choice retry. Deduplicate reports by user/Gem and let an authorized moderator review/hide a Gem. |
 | B4 — Operations and tests | Keep Gem tables outside exposed provider APIs; separate app and migration DB roles. Bound requests/results, add request deadlines and pilot write throttles. Log status and latency without coordinates, bodies or tokens. Document migrations, deployment, rollback, seed refresh and moderator ownership. Keep the API available through grading. |
+| B5 — Collector | Implement `POST /v1/telemetry` with bounded authenticated batches and idempotent InfluxDB writes. Verify replay and outage recovery; see the [telemetry contract](telemetry.md). |
 
 ## Proposed REST contract
 

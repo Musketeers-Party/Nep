@@ -2,6 +2,8 @@
 
 **Owner:** `@imumex`. Owns signing/distribution, promotion, field sessions and final PDF. E owns CI, telemetry and independent QA; B owns backend deployment.
 
+Use [E’s Grafana dashboard](telemetry.md) for counts and denominators. Keep post-read and safety interview observations separate and link anonymized evidence in the report.
+
 | Issue | Deliverable and acceptance |
 |---|---|
 | D1 — Signed Android APK | Set application ID and standalone EAS APK profile (`android.buildType: apk`). Protect signing credentials. Verify clean download, Android 13 install and upgrade, map/GPS/backend and cold start without Metro. Publish one APK per release and record Git tag, build ID and deployed API revision. |
