@@ -16,5 +16,6 @@ Record every project contribution here, including independent work (`L0`, tool `
 | Activity / files | Responsible student(s) | AI tool and level | AI contribution | Student contribution | Verification / evidence |
 |---|---|---|---|---|---|
 | | | | | | |
+| Mobile backend bridge (`Nep/utils/api.ts`, `Nep/.env.example`, `README.md`) | IamPierrot | Codex (GPT-6.2 Sol) — L1 (IamPierrot-verified & modified) | Added configurable HTTP calls, Supabase bearer headers, and backend response/error handling. | Requested the bridge, specified its location, and verified it works. | Student reported successful verification; test details were not provided. Typecheck and scoped lint/format passed. Mocked smoke checks covered public and protected requests, JSON writes, `204`, and error responses. |
 
 Add or update the covering entry before handoff. Link the relevant PR, commit, or test record where available. Mark unknown details `Pending contributor confirmation`. For substantial AI-generated code, add a source comment or reference pointing to its entry here.

@@ -21,10 +21,23 @@ Nép is in development. These are the planned MVP features; an Android APK has n
 Install Node.js and pnpm, then run from the repository root:
 
 ```sh
-cd App
+cd Nep
 pnpm install --frozen-lockfile
 pnpm start
 ```
+
+### Backend connection
+
+Set `EXPO_PUBLIC_API_BASE_URL` in `Nep/.env` to the backend origin, without `/v1`. See [`Nep/.env.example`](Nep/.env.example). Use `http://10.0.2.2:8080` for the Android emulator, your computer’s LAN IP for a physical phone, or the deployed HTTPS URL. Reload Expo after changing the setting.
+
+```ts
+import { apiRequest } from '@/utils/api';
+
+const policy = await apiRequest('/v1/policy', { authenticated: false });
+const profile = await apiRequest('/v1/users/me');
+```
+
+Protected calls use the current Supabase session; set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the project URL and publishable key and sign in first. For JSON writes pass `{ method: 'PATCH', json: { username: 'new-name' } }`. The bridge returns the response’s `data` (or `undefined` for `204`) and throws `ApiError` with the HTTP status and backend error code.
 
 This starts the Expo development app. With an Android emulator or device available, use `pnpm android` from `App/`. Run `pnpm lint` and `pnpm exec tsc --noEmit` before opening a pull request.
 
