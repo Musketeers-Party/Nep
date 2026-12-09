@@ -39,6 +39,14 @@ const profile = await apiRequest('/v1/users/me');
 
 Protected calls use the current Supabase session; set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the project URL and publishable key and sign in first. For JSON writes pass `{ method: 'PATCH', json: { username: 'new-name' } }`. The bridge returns the response’s `data` (or `undefined` for `204`) and throws `ApiError` with the HTTP status and backend error code.
 
+### Onboarding sign-in
+
+- **Phone:** Enable Phone under Supabase **Authentication → Sign In / Providers** and configure an SMS provider for OTP delivery.
+- **Google:** Enable Google there and configure its OAuth client. In the Google OAuth client, allow the callback URL shown by Supabase. In **Supabase → Authentication → URL Configuration → Redirect URLs**, add `nep://welcome`. Use an Android development or release build to test this scheme.
+- **Guest:** Enable anonymous sign-ins in the same Supabase project. Guest sign-in creates an anonymous Supabase session and still requires a nickname and foreground location permission.
+
+Rebuild the Android app after adding the location package or changing its permission configuration. The main app opens only after Android grants foreground location permission.
+
 This starts the Expo development app. With an Android emulator or device available, use `pnpm android` from `App/`. Run `pnpm lint` and `pnpm exec tsc --noEmit` before opening a pull request.
 
 ## Project documentation

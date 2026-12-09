@@ -5,7 +5,7 @@
     "version": "1.0.0",
 
     "scheme": "nep",
-    "platforms": ["ios", "android"],
+    "platforms": ["android"],
     "web": {
       "bundler": "metro",
       "output": "static",
@@ -16,11 +16,18 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash.png",
-          "backgroundColor": "#ffffff"
+          "image": "./assets/onboarding/pin.png",
+          "imageWidth": 220,
+          "backgroundColor": "#100c1d"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Cho phép Nép truy cập vị trí khi bạn dùng app để tìm và mở khóa Gem."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -34,9 +41,6 @@
     "userInterfaceStyle": "light",
 
     "assetBundlePatterns": ["**/*"],
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
