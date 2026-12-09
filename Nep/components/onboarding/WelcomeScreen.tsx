@@ -122,6 +122,7 @@ export function WelcomeScreen() {
         />
         <Action
           title="Tiếp tục với Google"
+          icon="logo-google"
           kind="secondary"
           disabled={pending === 'guest'}
           busy={pending === 'google'}

@@ -3,12 +3,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import { getMyProfile } from '~/services/userService';
 import { supabase } from '~/utils/supabase';
 
 import { exchangeOAuthCallback } from './oauth';
+import { errorMessage } from './UI';
 
 const introKey = 'onboarding.introSeen';
 type Stage = 'loading' | 'error' | 'intro' | 'welcome' | 'nickname' | 'location' | 'ready';
@@ -88,8 +89,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     // When the OS relaunches the app for an OAuth redirect, there is no browser promise to resolve.
     void Linking.getInitialURL()
       .then(exchangeOAuthCallback)
-      .catch(() => {
-        // Returning to the welcome screen allows the user to retry sign-in.
+      .catch((error: unknown) => {
+        Alert.alert('Không thể đăng nhập bằng Google', errorMessage(error));
       });
   }, []);
 
