@@ -24,7 +24,7 @@
       "type": "software-mansion"
     },
     {
-      "name": "zustand",
+      "name": "@reduxjs/toolkit",
       "type": "state-management"
     },
     {

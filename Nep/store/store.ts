@@ -1,15 +1,25 @@
-import { create } from 'zustand';
+import {
+  configureStore,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import { useDispatch, useSelector } from "react-redux";
 
-export interface BearState {
-  bears: number;
-  increasePopulation: () => void;
-  removeAllBears: () => void;
-  updateBears: (newBears: number) => void;
-}
+const bears = createSlice({
+  name: "bears",
+  initialState: 0,
+  reducers: {
+    increasePopulation: (count) => count + 1,
+    removeAllBears: () => 0,
+    updateBears: (_, action: PayloadAction<number>) => action.payload,
+  },
+});
 
-export const useStore = create<BearState>((set) => ({
-  bears: 0,
-  increasePopulation: () => set((state) => ({ bears: state.bears + 1 })),
-  removeAllBears: () => set({ bears: 0 }),
-  updateBears: (newBears) => set({ bears: newBears }),
-}));
+export const { increasePopulation, removeAllBears, updateBears } =
+  bears.actions;
+export const store = configureStore({ reducer: { bears: bears.reducer } });
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+export const useAppSelector = useSelector.withTypes<RootState>();

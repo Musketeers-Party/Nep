@@ -1,5 +1,3 @@
-// Contribution and verification record: ../../AI_ASSISTANCE.md.
-
 type ApiOptions = RequestInit & {
   authenticated?: boolean;
   json?: unknown;
