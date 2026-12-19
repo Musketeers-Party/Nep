@@ -4,9 +4,7 @@
     "slug": "nep",
     "version": "1.0.0",
     "scheme": "nep",
-    "platforms": [
-      "android"
-    ],
+    "platforms": ["android"],
     "web": {
       "bundler": "metro",
       "output": "static",
@@ -37,9 +35,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

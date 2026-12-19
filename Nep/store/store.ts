@@ -1,16 +1,12 @@
-import {
-  configureStore,
-  createSlice,
-  type PayloadAction,
-} from "@reduxjs/toolkit";
-import { useDispatch, useSelector } from "react-redux";
+import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { useDispatch, useSelector } from 'react-redux';
 
-import { nepReducer, resetSession } from "./nep";
-import { cancelSessionRequests } from "../utils/api";
-import { supabase } from "../utils/supabase";
+import { nepReducer, resetSession } from './nep';
+import { cancelSessionRequests } from '../utils/api';
+import { supabase } from '../utils/supabase';
 
 const bears = createSlice({
-  name: "bears",
+  name: 'bears',
   initialState: 0,
   reducers: {
     increasePopulation: (count) => count + 1,
@@ -19,8 +15,7 @@ const bears = createSlice({
   },
 });
 
-export const { increasePopulation, removeAllBears, updateBears } =
-  bears.actions;
+export const { increasePopulation, removeAllBears, updateBears } = bears.actions;
 
 export const store = configureStore({
   reducer: { bears: bears.reducer, nep: nepReducer },
@@ -30,7 +25,7 @@ let account: string | undefined;
 supabase.auth.onAuthStateChange((event, session) => {
   const next = session?.user.id;
 
-  if (event === "SIGNED_OUT" || (account && account !== next)) {
+  if (event === 'SIGNED_OUT' || (account && account !== next)) {
     cancelSessionRequests();
     store.dispatch(resetSession());
   }

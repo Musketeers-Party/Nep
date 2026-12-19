@@ -7,8 +7,8 @@
     "ios": "expo run:ios",
     "start": "expo start",
     "prebuild": "expo prebuild",
-    "lint": "eslint \"**/*.{js,jsx,ts,tsx}\" && prettier -c \"**/*.{js,jsx,ts,tsx,json}\"",
-    "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write",
+    "lint": "eslint \"**/*.{js,jsx,ts,tsx}\" && biome check .",
+    "format": "biome lint --only=nursery/useTailwindSortedClasses --write --unsafe . && biome format --write .",
     "web": "expo start --web"
   },
   "dependencies": {
@@ -52,12 +52,10 @@
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
+    "@biomejs/biome": "2.6.11",
     "@types/react": "~19.2.2",
     "eslint": "^9.25.1",
     "eslint-config-expo": "~56.0.4",
-    "eslint-config-prettier": "^10.1.2",
-    "prettier": "^3.2.5",
-    "prettier-plugin-tailwindcss": "^0.5.11",
     "tailwindcss": "^3.4.0",
     "typescript": "~6.0.3"
   },

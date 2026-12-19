@@ -1,6 +1,6 @@
-import { ApiCode, Endpoint, HttpMethod, ResponseKind } from "../types/api";
-import { apiRequest, ApiError } from "../utils/api";
-import { type UUID, type Picture } from "../types/shared";
+import { ApiCode, Endpoint, HttpMethod, ResponseKind } from '../types/api';
+import { apiRequest, ApiError } from '../utils/api';
+import { type UUID, type Picture } from '../types/shared';
 import {
   GemLimits,
   type Coordinates,
@@ -13,8 +13,8 @@ import {
   type ReportInput,
   type ReportResult,
   type Unlocked,
-} from "../types/gems";
-import { uuid, picture } from "./sharedService";
+} from '../types/gems';
+import { uuid, picture } from './sharedService';
 
 function coordinates({ latitude, longitude }: Coordinates) {
   if (
@@ -23,7 +23,7 @@ function coordinates({ latitude, longitude }: Coordinates) {
     !Number.isFinite(longitude) ||
     Math.abs(longitude) > GemLimits.maxLongitude
   ) {
-    throw new ApiError(null, ApiCode.InvalidInput, "Invalid coordinates.");
+    throw new ApiError(null, ApiCode.InvalidInput, 'Invalid coordinates.');
   }
 
   return { latitude, longitude };
@@ -38,7 +38,7 @@ function locationFix(fix: Fix) {
     throw new ApiError(
       null,
       ApiCode.InvalidInput,
-      "A timestamped location with accuracy is required.",
+      'A timestamped location with accuracy is required.'
     );
   }
 
@@ -68,12 +68,8 @@ export class GemsApi {
 
   createGem({ request_id, fix, category, message, expires_at }: CreateGem) {
     const text = message.trim();
-    if (
-      !text ||
-      text.includes("\0") ||
-      Array.from(text).length > GemLimits.maxMessageLength
-    )
-      throw new ApiError(null, ApiCode.InvalidInput, "Invalid Gem message.");
+    if (!text || text.includes('\0') || Array.from(text).length > GemLimits.maxMessageLength)
+      throw new ApiError(null, ApiCode.InvalidInput, 'Invalid Gem message.');
 
     return this.request<CreatedGem>(Endpoint.Gems, {
       method: HttpMethod.Post,
@@ -90,14 +86,14 @@ export class GemsApi {
   getGemImage(id: UUID) {
     return this.request<Blob>(`${Endpoint.Gems}/${uuid(id)}/image`, {
       responseType: ResponseKind.Image,
-      cache: "no-store",
+      cache: 'no-store',
     });
   }
 
   putGemImage(id: UUID, file: Picture) {
     return this.request<void>(`${Endpoint.Gems}/${uuid(id)}/image`, {
       method: HttpMethod.Put,
-      body: picture("image", file),
+      body: picture('image', file),
       responseType: ResponseKind.Empty,
     });
   }

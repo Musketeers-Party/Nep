@@ -1,12 +1,6 @@
-import type { AuthResponse, Session } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
-import {
-  ApiCode,
-  HttpStatus,
-  ResponseKind,
-  type ApiFailure,
-  type ApiPath,
-} from "../types/api";
+import type { AuthResponse, Session } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+import { ApiCode, HttpStatus, ResponseKind, type ApiFailure, type ApiPath } from '../types/api';
 
 type ApiOptions = RequestInit & {
   authenticated?: boolean;
@@ -19,10 +13,10 @@ export class ApiError extends Error {
     public readonly status: number | null,
     public readonly code: string,
     message: string,
-    public readonly retryAfterSeconds?: number,
+    public readonly retryAfterSeconds?: number
   ) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
   }
 }
 
@@ -35,7 +29,7 @@ export function apiFailure(error: unknown): ApiFailure {
   return {
     status: null,
     code: ApiCode.NetworkError,
-    messages: "Unable to reach Nep.",
+    messages: 'Unable to reach Nep.',
   };
 }
 
@@ -52,11 +46,7 @@ async function sessionForRequest() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   if (!data.session)
-    throw new ApiError(
-      HttpStatus.Unauthorized,
-      ApiCode.Unauthorized,
-      "Sign in to continue.",
-    );
+    throw new ApiError(HttpStatus.Unauthorized, ApiCode.Unauthorized, 'Sign in to continue.');
 
   return data.session;
 }
@@ -64,11 +54,7 @@ async function sessionForRequest() {
 async function refresh(previous: Session) {
   const current = await sessionForRequest();
   if (current.user.id !== previous.user.id)
-    throw new ApiError(
-      HttpStatus.Unauthorized,
-      ApiCode.Unauthorized,
-      "Account changed.",
-    );
+    throw new ApiError(HttpStatus.Unauthorized, ApiCode.Unauthorized, 'Account changed.');
   if (current.access_token !== previous.access_token) return current;
 
   const request = (refreshing ??= supabase.auth.refreshSession(current));
@@ -85,18 +71,13 @@ async function refresh(previous: Session) {
     throw error;
   if (
     error &&
-    (await supabase.auth.getSession()).data.session?.access_token ===
-      current.access_token
+    (await supabase.auth.getSession()).data.session?.access_token === current.access_token
   ) {
-    await supabase.auth.signOut({ scope: "local" });
+    await supabase.auth.signOut({ scope: 'local' });
   }
 
   if (!data.session || data.session.user.id !== previous.user.id) {
-    throw new ApiError(
-      HttpStatus.Unauthorized,
-      ApiCode.Unauthorized,
-      "Sign in to continue.",
-    );
+    throw new ApiError(HttpStatus.Unauthorized, ApiCode.Unauthorized, 'Sign in to continue.');
   }
 
   return data.session;
@@ -104,56 +85,39 @@ async function refresh(previous: Session) {
 
 export async function apiRequest<T>(
   path: ApiPath,
-  {
-    authenticated = true,
-    json,
-    responseType = ResponseKind.Json,
-    ...options
-  }: ApiOptions = {},
+  { authenticated = true, json, responseType = ResponseKind.Json, ...options }: ApiOptions = {}
 ): Promise<T> {
   const origin = process.env.EXPO_PUBLIC_API_BASE_URL?.trim()
-    .replace(/\/+$/, "")
-    .replace(/\/v1$/, "");
+    .replace(/\/+$/, '')
+    .replace(/\/v1$/, '');
   if (!origin)
-    throw new ApiError(
-      null,
-      ApiCode.ConfigError,
-      "Set EXPO_PUBLIC_API_BASE_URL in Nep/.env.",
-    );
+    throw new ApiError(null, ApiCode.ConfigError, 'Set EXPO_PUBLIC_API_BASE_URL in Nep/.env.');
 
   const headers = new Headers(options.headers);
   headers.set(
-    "Accept",
+    'Accept',
     responseType === ResponseKind.Image
-      ? "image/jpeg, image/png, application/json"
-      : "application/json",
+      ? 'image/jpeg, image/png, application/json'
+      : 'application/json'
   );
-  if (json !== undefined) headers.set("Content-Type", "application/json");
+  if (json !== undefined) headers.set('Content-Type', 'application/json');
 
   const body = json === undefined ? options.body : JSON.stringify(json);
   const send = () => fetch(`${origin}${path}`, { ...options, headers, body });
 
   if (authenticated) options.signal = sessionRequests.signal;
   const session = authenticated ? await sessionForRequest() : null;
-  if (session) headers.set("Authorization", `Bearer ${session.access_token}`);
+  if (session) headers.set('Authorization', `Bearer ${session.access_token}`);
 
   let response = await send();
-  if (
-    session &&
-    response.status === HttpStatus.Unauthorized &&
-    !options.signal?.aborted
-  ) {
+  if (session && response.status === HttpStatus.Unauthorized && !options.signal?.aborted) {
     const renewed = await refresh(session);
-    headers.set("Authorization", `Bearer ${renewed.access_token}`);
+    headers.set('Authorization', `Bearer ${renewed.access_token}`);
     response = await send();
   }
 
   const invalid = () =>
-    new ApiError(
-      response.status,
-      ApiCode.InvalidResponse,
-      "Invalid Nep response.",
-    );
+    new ApiError(response.status, ApiCode.InvalidResponse, 'Invalid Nep response.');
 
   if (response.status === HttpStatus.NoContent) {
     if (responseType !== ResponseKind.Empty) throw invalid();
@@ -161,25 +125,21 @@ export async function apiRequest<T>(
   }
 
   if (response.ok && responseType === ResponseKind.Image) {
-    if (
-      !/^image\/(jpeg|png)(;|$)/i.test(
-        response.headers.get("content-type") ?? "",
-      )
-    )
+    if (!/^image\/(jpeg|png)(;|$)/i.test(response.headers.get('content-type') ?? ''))
       throw invalid();
     return (await response.blob()) as T;
   }
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    const retry = response.headers.get("Retry-After");
+    const retry = response.headers.get('Retry-After');
     throw new ApiError(
       response.status,
-      typeof payload?.code === "string" ? payload.code : ApiCode.HttpError,
-      typeof payload?.messages === "string"
+      typeof payload?.code === 'string' ? payload.code : ApiCode.HttpError,
+      typeof payload?.messages === 'string'
         ? payload.messages
         : `API request failed (${response.status}).`,
-      retry && /^\d+$/.test(retry) ? Number(retry) : undefined,
+      retry && /^\d+$/.test(retry) ? Number(retry) : undefined
     );
   }
   if (
