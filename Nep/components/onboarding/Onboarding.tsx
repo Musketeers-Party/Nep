@@ -5,7 +5,8 @@ import * as Location from 'expo-location';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Alert, AppState } from 'react-native';
 
-import { getMyProfile } from '~/services/userService';
+import { useAppDispatch } from '~/store/store';
+import { loadProfile } from '~/store/users';
 import { supabase } from '~/utils/supabase';
 
 import { exchangeOAuthCallback } from './oauth';
@@ -33,6 +34,7 @@ export function useOnboarding() {
 }
 
 export function OnboardingProvider({ children }: { children: ReactNode }) {
+  const dispatch = useAppDispatch();
   const [seenIntro, setSeenIntro] = useState<boolean | null>(null);
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
   const [profile, setProfile] = useState<{ userId: string; hasNickname: boolean }>();
@@ -97,7 +99,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) return;
     let active = true;
-    void getMyProfile()
+    void dispatch(loadProfile())
       .then((result) => {
         if (active) setProfile({ userId, hasNickname: Boolean(result?.username) });
       })
@@ -107,7 +109,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [userId, attempt]);
+  }, [dispatch, userId, attempt]);
 
   let stage: Stage = 'loading';
   if (resetting) stage = 'loading';

@@ -5,6 +5,10 @@ import {
 } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
 
+import { nepReducer, resetSession } from "./nep";
+import { cancelSessionRequests } from "../utils/api";
+import { supabase } from "../utils/supabase";
+
 const bears = createSlice({
   name: "bears",
   initialState: 0,
@@ -17,9 +21,25 @@ const bears = createSlice({
 
 export const { increasePopulation, removeAllBears, updateBears } =
   bears.actions;
-export const store = configureStore({ reducer: { bears: bears.reducer } });
+
+export const store = configureStore({
+  reducer: { bears: bears.reducer, nep: nepReducer },
+});
+
+let account: string | undefined;
+supabase.auth.onAuthStateChange((event, session) => {
+  const next = session?.user.id;
+
+  if (event === "SIGNED_OUT" || (account && account !== next)) {
+    cancelSessionRequests();
+    store.dispatch(resetSession());
+  }
+
+  account = next;
+});
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
 export const useAppSelector = useSelector.withTypes<RootState>();

@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { updateUsername } from '~/services/userService';
+import { useAppDispatch } from '~/store/store';
+import { changeUsername } from '~/store/users';
 import { ApiError } from '~/utils/api';
 import { supabase } from '~/utils/supabase';
 
@@ -60,6 +61,7 @@ function CrownIcon() {
 }
 
 export function NicknameScreen() {
+  const dispatch = useAppDispatch();
   const router = useRouter();
   const { finishNickname } = useOnboarding();
   const [nickname, setNickname] = useState(nicknames[0]);
@@ -98,7 +100,7 @@ export function NicknameScreen() {
     }
     setBusy(true);
     try {
-      const profile = await updateUsername(value);
+      const profile = await dispatch(changeUsername(value));
       if (!profile) throw new Error('Không nhận được hồ sơ sau khi lưu biệt danh.');
       await AsyncStorage.setItem(`onboarding.aura.${profile.id}`, selectedColor.value).catch(
         () => {}

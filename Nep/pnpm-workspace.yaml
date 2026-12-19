@@ -1,0 +1,3 @@
+permissions:
+  '@reduxjs/toolkit':
+    skills: false

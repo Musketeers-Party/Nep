@@ -1,36 +1,47 @@
-import { apiRequest } from '../utils/api';
+import { ApiCode, Endpoint, HttpMethod, HttpStatus } from '../types/api';
+import { apiRequest, ApiError } from '../utils/api';
+import { type Picture } from '../types/shared';
+import { UsernamePattern, type Profile, type UsernameInput } from '../types/users';
+import { picture } from './sharedService';
 
-export type UserProfile = {
-  id: string;
-  anonymous: boolean;
-  role?: string;
-  username?: string;
-  email?: string;
-  avatar_url?: string;
-};
-
-// Lấy thông tin user hiện tại
-export async function getMyProfile() {
-  return apiRequest<UserProfile>('/v1/users/me', {
-    method: 'GET',
-  });
+function username(value: string) {
+  const normalized = value.trim().toLowerCase();
+  if (!UsernamePattern.test(normalized))
+    throw new ApiError(null, ApiCode.InvalidInput, 'Invalid username.');
+  return normalized;
 }
 
-export async function isUsernameAvailable(username: string) {
-  const available = await apiRequest<boolean>(
-    `/v1/users/username-availability?username=${encodeURIComponent(username)}`,
-    { authenticated: false }
-  );
-  if (typeof available !== 'boolean') {
-    throw new Error('Không thể kiểm tra username. Vui lòng thử lại.');
+export class UsersApi {
+  constructor(private readonly request = apiRequest) {}
+
+  async usernameAvailable(value: string, signal?: AbortSignal) {
+    const available = await this.request<boolean>(
+      `${Endpoint.UsernameAvailability}?username=${encodeURIComponent(username(value))}`,
+      { authenticated: false, signal }
+    );
+    if (typeof available !== 'boolean')
+      throw new ApiError(HttpStatus.Ok, ApiCode.InvalidResponse, 'Expected username availability.');
+
+    return available;
   }
-  return available;
+
+  getMe() {
+    return this.request<Profile>(Endpoint.Profile);
+  }
+
+  updateUsername(input: UsernameInput) {
+    return this.request<Profile>(Endpoint.Profile, {
+      method: HttpMethod.Patch,
+      json: { username: username(input.username) },
+    });
+  }
+
+  uploadAvatar(file: Picture) {
+    return this.request<Profile>(Endpoint.Avatar, {
+      method: HttpMethod.Post,
+      body: picture('avatar', file),
+    });
+  }
 }
 
-// Cập nhật display username cho tài khoản Supabase
-export async function updateUsername(username: string) {
-  return apiRequest<UserProfile>('/v1/users/me', {
-    method: 'PATCH',
-    json: { username: username.trim() },
-  });
-}
+export const usersApi = new UsersApi();

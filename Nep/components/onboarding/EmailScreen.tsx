@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
-import { isUsernameAvailable } from '~/services/userService';
+import { usersApi } from '~/services';
 import { supabase } from '~/utils/supabase';
 
 import { Action, BackButton, errorMessage, Field, Page, typography } from './UI';
@@ -40,7 +40,7 @@ export function EmailScreen() {
         if (error) throw error;
         return;
       }
-      if (!(await isUsernameAvailable(name))) {
+      if (!(await usersApi.usernameAvailable(name))) {
         notifyTaken();
         return;
       }
@@ -58,7 +58,7 @@ export function EmailScreen() {
       }
       if (
         error?.status === 500 &&
-        (await isUsernameAvailable(name).catch(() => undefined)) === false
+        (await usersApi.usernameAvailable(name).catch(() => undefined)) === false
       ) {
         notifyTaken();
         return;
