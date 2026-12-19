@@ -2,6 +2,7 @@ import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolki
 import { useDispatch, useSelector } from 'react-redux';
 
 import { nepReducer, resetSession } from './nep';
+import { monitorNearby } from './nearby';
 import { cancelSessionRequests } from '../utils/api';
 import { supabase } from '../utils/supabase';
 
@@ -22,15 +23,19 @@ export const store = configureStore({
 });
 
 let account: string | undefined;
+let stopNearby: (() => void) | undefined;
 supabase.auth.onAuthStateChange((event, session) => {
   const next = session?.user.id;
 
   if (event === 'SIGNED_OUT' || (account && account !== next)) {
+    stopNearby?.();
+    stopNearby = undefined;
     cancelSessionRequests();
     store.dispatch(resetSession());
   }
 
   account = next;
+  if (next && !stopNearby) stopNearby = monitorNearby(next, store);
 });
 
 export type RootState = ReturnType<typeof store.getState>;

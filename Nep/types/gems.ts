@@ -4,6 +4,7 @@ export const GemLimits = {
   maxLatitude: 90,
   maxLongitude: 180,
   maxMessageLength: 280,
+  nearbyRadiusMeters: 5_000,
 } as const;
 
 export type Category = 'scenery' | 'food' | 'story' | 'other';
@@ -27,6 +28,12 @@ export interface Pin extends Coordinates {
   distance_m: number;
   expires_at: Timestamp;
   seeded: boolean;
+}
+
+export interface NearbySnapshot {
+  center: Coordinates;
+  pins: Pin[];
+  savedAt: number;
 }
 
 export interface Unlocked extends Pin {

@@ -6,6 +6,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { Alert, AppState } from 'react-native';
 
 import { useAppDispatch } from '~/store/store';
+import { prefetchNearby } from '~/store/nearby';
+import { refresh } from '~/store/nep';
 import { loadProfile } from '~/store/users';
 import { supabase } from '~/utils/supabase';
 
@@ -134,7 +136,9 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
           if (userId) setProfile({ userId, hasNickname: true });
         },
         requestLocation: async () => {
-          setPermission(await Location.requestForegroundPermissionsAsync());
+          const result = await Location.requestForegroundPermissionsAsync();
+          setPermission(result);
+          if (result.granted) refresh(dispatch(prefetchNearby()));
         },
         resetOnboarding: async () => {
           setResetting(true);

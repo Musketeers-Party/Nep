@@ -1,14 +1,17 @@
 import { ApiCode, HttpStatus, type ApiFailure } from '../types/api';
+import { ApiError } from '../utils/api';
+import { clearNearby, mapPins, readNearby, saveNearby } from '../services/gemCache';
 import { type UUID, type Picture } from '../types/shared';
 import {
   type Coordinates,
+  type NearbySnapshot,
   type CreateGem,
   type Fix,
   type RatingInput,
   type ReportInput,
 } from '../types/gems';
 import { Operation } from '../types/requests';
-import { type AppDispatch } from './store';
+import { type AppDispatch, type RootState } from './store';
 import { actions, run, refresh, type NepState } from './nep';
 import { loadPass } from './passes';
 import { gemsApi } from '../services';
@@ -28,17 +31,55 @@ function refreshMap(dispatch: AppDispatch, state: NepState) {
   if (state.center) refresh(dispatch(loadNearby(state.center)));
 }
 
-export function loadNearby(center: Coordinates) {
-  return (dispatch: AppDispatch) => {
-    dispatch(actions.moved(center));
+export function loadNearby({ latitude, longitude }: Coordinates) {
+  return async (dispatch: AppDispatch, getState: () => RootState) => {
+    const center = { latitude, longitude };
+    const { nearbyAccount, nearbyOnline } = getState().nep;
+    let fromCache = false;
 
-    return dispatch(
+    const snapshot = await dispatch(
       run(
         Operation.Nearby,
-        () => gemsApi.nearby(center),
-        (pins, send) => send(actions.pinsLoaded({ pins, now: Date.now() }))
+        async (): Promise<NearbySnapshot> => {
+          if (nearbyOnline !== false) {
+            try {
+              const pins = await gemsApi.nearby(center);
+              const savedAt = Date.now();
+              return { center, pins: mapPins(pins, savedAt), savedAt };
+            } catch (error) {
+              if (!(error instanceof ApiError && error.code === ApiCode.NetworkError)) throw error;
+            }
+          }
+
+          // Distances belong to the last successful center, not the requested offline location.
+          fromCache = true;
+          const state = getState().nep;
+          if (state.center && state.pinsSavedAt !== null) {
+            const now = Date.now();
+            return {
+              center: state.center,
+              savedAt: state.pinsSavedAt,
+              pins: state.pins.filter((pin) => Date.parse(pin.expires_at) > now),
+            };
+          }
+          const cached = nearbyAccount && (await readNearby(nearbyAccount));
+          if (!cached)
+            throw new ApiError(null, ApiCode.NetworkError, 'No nearby Gems saved offline.');
+          return cached;
+        },
+        (result, send) => {
+          if (!fromCache && nearbyAccount) refresh(saveNearby(nearbyAccount, result));
+          send(actions.pinsLoaded({ ...result, fromCache }));
+        },
+        (error, send) => {
+          if (error.status === HttpStatus.Unauthorized || error.status === HttpStatus.Forbidden) {
+            send(actions.clearPins());
+            if (nearbyAccount) refresh(clearNearby(nearbyAccount));
+          }
+        }
       )
     );
+    return snapshot.pins;
   };
 }
 

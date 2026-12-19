@@ -4,6 +4,7 @@ import { type UUID } from '../types/shared';
 import {
   type Coordinates,
   type Pin,
+  type NearbySnapshot,
   type Rating,
   type RatingInput,
   type Unlocked,
@@ -21,6 +22,10 @@ export interface NepState {
   profile: Omit<Profile, Operation.Pass> | null;
   pass: PassStatus | null;
   center: Coordinates | null;
+  nearbyAccount: string | null;
+  nearbyOnline: boolean | null;
+  pinsSavedAt: number | null;
+  pinsFromCache: boolean;
   pins: Pin[];
   unlockedById: Record<UUID, Unlocked>;
   requests: Partial<Record<RequestKey, RequestState>>;
@@ -31,6 +36,10 @@ const initialState: NepState = {
   profile: null,
   pass: null,
   center: null,
+  nearbyAccount: null,
+  nearbyOnline: null,
+  pinsSavedAt: null,
+  pinsFromCache: false,
   pins: [],
   unlockedById: {},
   requests: {},
@@ -60,17 +69,36 @@ const slice = createSlice({
       state.pass = action.payload;
     },
 
-    moved(state, { payload: { latitude, longitude } }: PayloadAction<Coordinates>) {
-      state.center = { latitude, longitude };
+    nearbyStarted(state, action: PayloadAction<string>) {
+      state.nearbyAccount = action.payload;
     },
 
-    pinsLoaded(state, action: PayloadAction<{ pins: Pin[]; now: number }>) {
-      state.pins = action.payload.pins;
+    connectivityChanged(state, action: PayloadAction<boolean>) {
+      state.nearbyOnline = action.payload;
+      if (!action.payload && state.pinsSavedAt !== null) state.pinsFromCache = true;
+    },
 
+    clearPins(state) {
+      state.center = null;
+      state.pins = [];
+      state.pinsSavedAt = null;
+      state.pinsFromCache = false;
+      state.unlockedById = {};
+    },
+
+    expirePins(state, { payload: now }: PayloadAction<number>) {
+      state.pins = state.pins.filter((pin) => Date.parse(pin.expires_at) > now);
       for (const detail of Object.values(state.unlockedById)) {
-        if (Date.parse(detail.expires_at) <= action.payload.now)
-          delete state.unlockedById[detail.id];
+        if (Date.parse(detail.expires_at) <= now) delete state.unlockedById[detail.id];
       }
+    },
+
+    pinsLoaded(state, { payload }: PayloadAction<NearbySnapshot & { fromCache: boolean }>) {
+      state.center = payload.center;
+      state.pins = payload.pins;
+      state.pinsSavedAt = payload.savedAt;
+      state.pinsFromCache = payload.fromCache || state.nearbyOnline === false;
+      if (payload.fromCache) return;
 
       for (const pin of state.pins) {
         const detail = state.unlockedById[pin.id];

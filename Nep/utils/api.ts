@@ -103,7 +103,14 @@ export async function apiRequest<T>(
   if (json !== undefined) headers.set('Content-Type', 'application/json');
 
   const body = json === undefined ? options.body : JSON.stringify(json);
-  const send = () => fetch(`${origin}${path}`, { ...options, headers, body });
+  const send = async () => {
+    try {
+      return await fetch(`${origin}${path}`, { ...options, headers, body });
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      throw new ApiError(null, ApiCode.NetworkError, 'Unable to reach Nep.');
+    }
+  };
 
   if (authenticated) options.signal = sessionRequests.signal;
   const session = authenticated ? await sessionForRequest() : null;
