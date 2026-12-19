@@ -5,6 +5,8 @@ export const GemLimits = {
   maxLongitude: 180,
   maxMessageLength: 280,
   nearbyRadiusMeters: 5_000,
+  nearbyFreshMs: 2 * 60_000,
+  nearbyReuseMeters: 100,
 } as const;
 
 export type Category = 'scenery' | 'food' | 'story' | 'other';

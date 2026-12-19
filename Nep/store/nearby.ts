@@ -10,7 +10,13 @@ import type { AppDispatch, RootState, store } from './store';
 export function prefetchNearby() {
   return async (dispatch: AppDispatch, getState: () => RootState) => {
     const start = getState().nep;
-    if (!start.nearbyAccount || !start.nearbyOnline || AppState.currentState !== 'active') return;
+    if (
+      !start.nearbyAccount ||
+      !start.nearbyOnline ||
+      AppState.currentState !== 'active' ||
+      start.requests[Operation.Nearby]?.status === RequestStatus.Loading
+    )
+      return;
     if (!(await Location.getForegroundPermissionsAsync()).granted) return;
 
     const location = await Location.getCurrentPositionAsync({
@@ -49,7 +55,7 @@ export function monitorNearby(account: string, app: typeof store) {
     );
   });
 
-  void readNearby(account).then((snapshot) => {
+  const restored = readNearby(account).then((snapshot) => {
     const state = getState().nep;
     if (
       !stopped &&
@@ -66,11 +72,15 @@ export function monitorNearby(account: string, app: typeof store) {
     const online =
       network.isConnected !== false &&
       network.isInternetReachable !== false &&
-      network.type !== Network.NetworkStateType.NONE &&
-      network.type !== Network.NetworkStateType.CELLULAR;
+      network.type !== Network.NetworkStateType.NONE;
     if (online === getState().nep.nearbyOnline) return;
     dispatch(actions.connectivityChanged(online));
-    if (online) refresh(dispatch(prefetchNearby()));
+    if (online)
+      refresh(
+        restored.then(() => {
+          if (!stopped) return dispatch(prefetchNearby());
+        })
+      );
   }
 
   const network = Network.addNetworkStateListener(connectivity);

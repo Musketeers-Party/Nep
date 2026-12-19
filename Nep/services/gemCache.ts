@@ -13,6 +13,15 @@ function validCenter(point: Coordinates) {
   );
 }
 
+// Short-distance approximation around the saved center, including the date line.
+export function sameArea(a: Coordinates, b: Coordinates) {
+  if (!validCenter(b)) return false;
+  const metersPerDegree = 111_320;
+  const longitude = Math.abs(a.longitude - b.longitude);
+  const east = Math.min(longitude, 360 - longitude) * Math.cos((a.latitude * Math.PI) / 180);
+  return Math.hypot(a.latitude - b.latitude, east) * metersPerDegree <= GemLimits.nearbyReuseMeters;
+}
+
 // Only map fields may cross the storage boundary, even if the server adds detail fields.
 export function mapPins(pins: Pin[], now: number): Pin[] {
   const result: Pin[] = [];

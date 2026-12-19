@@ -1,8 +1,9 @@
 import { ApiCode, HttpStatus, type ApiFailure } from '../types/api';
 import { ApiError } from '../utils/api';
-import { clearNearby, mapPins, readNearby, saveNearby } from '../services/gemCache';
+import { clearNearby, mapPins, readNearby, sameArea, saveNearby } from '../services/gemCache';
 import { type UUID, type Picture } from '../types/shared';
 import {
+  GemLimits,
   type Coordinates,
   type NearbySnapshot,
   type CreateGem,
@@ -10,7 +11,7 @@ import {
   type RatingInput,
   type ReportInput,
 } from '../types/gems';
-import { Operation } from '../types/requests';
+import { Operation, RequestStatus, type RequestState } from '../types/requests';
 import { type AppDispatch, type RootState } from './store';
 import { actions, run, refresh, type NepState } from './nep';
 import { loadPass } from './passes';
@@ -28,20 +29,46 @@ function gemFailure(target?: UUID) {
 }
 
 function refreshMap(dispatch: AppDispatch, state: NepState) {
-  if (state.center) refresh(dispatch(loadNearby(state.center)));
+  if (state.center) refresh(dispatch(loadNearby(state.center, { force: true })));
 }
 
-export function loadNearby({ latitude, longitude }: Coordinates) {
+// A reset or a newer request replaces the Redux request object, isolating pending work.
+const pendingNearby = new WeakMap<
+  RequestState,
+  { center: Coordinates; result: Promise<NearbySnapshot> }
+>();
+
+export function loadNearby({ latitude, longitude }: Coordinates, { force = false } = {}) {
   return async (dispatch: AppDispatch, getState: () => RootState) => {
     const center = { latitude, longitude };
-    const { nearbyAccount, nearbyOnline } = getState().nep;
-    let fromCache = false;
+    const state = getState().nep;
+    const { nearbyAccount, nearbyOnline, pinsSavedAt } = state;
+    const request = state.requests[Operation.Nearby];
+    const pending = request && pendingNearby.get(request);
+    if (!force && nearbyOnline !== false && pending && sameArea(pending.center, center))
+      return (await pending.result).pins;
 
-    const snapshot = await dispatch(
+    const age = pinsSavedAt === null ? Infinity : Date.now() - pinsSavedAt;
+    let fromCache =
+      nearbyOnline === false ||
+      (!force &&
+        age >= 0 &&
+        age < GemLimits.nearbyFreshMs &&
+        state.center !== null &&
+        sameArea(state.center, center));
+    if (fromCache && pinsSavedAt !== null && request?.status !== RequestStatus.Loading) {
+      const now = Date.now();
+      if (state.pins.some((pin) => Date.parse(pin.expires_at) <= now)) {
+        dispatch(actions.expirePins(now));
+      }
+      return getState().nep.pins;
+    }
+
+    const result = dispatch(
       run(
         Operation.Nearby,
         async (): Promise<NearbySnapshot> => {
-          if (nearbyOnline !== false) {
+          if (!fromCache) {
             try {
               const pins = await gemsApi.nearby(center);
               const savedAt = Date.now();
@@ -79,7 +106,9 @@ export function loadNearby({ latitude, longitude }: Coordinates) {
         }
       )
     );
-    return snapshot.pins;
+    const started = getState().nep.requests[Operation.Nearby];
+    if (started && !fromCache) pendingNearby.set(started, { center, result });
+    return (await result).pins;
   };
 }
 
