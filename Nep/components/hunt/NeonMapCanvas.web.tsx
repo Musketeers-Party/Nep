@@ -83,6 +83,9 @@ export function NeonMapCanvas({
 
   useEffect(() => {
     function onMessage(event: MessageEvent) {
+      const frameWindow = iframeRef.current?.contentWindow;
+      if (!frameWindow || event.source !== frameWindow) return;
+      if (event.origin !== window.location.origin && event.origin !== 'null') return;
       if (typeof event.data !== 'string') return;
       try {
         const msg = JSON.parse(event.data) as
