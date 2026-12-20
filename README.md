@@ -14,7 +14,20 @@ Nép turns everyday walks into a treasure hunt. Gems are anonymous messages tied
 
 ## Availability
 
-Nép is in development. These are the planned MVP features; an Android APK has not been published yet.
+Download test APKs from [GitHub Releases](https://github.com/Musketeers-Party/Nep/releases) when available.
+
+### Android prereleases
+
+In **Settings → Secrets and variables → Actions → Secrets**, set `EXPO_PUBLIC_API_BASE_URL` (a reachable HTTPS origin without `/v1`), `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. These values ship in the APK. Use the Supabase publishable or anon key and keep server credentials private.
+
+Push a version tag on a commit containing the [APK workflow](.github/workflows/release.yml):
+
+```sh
+git tag 0.0.2
+git push origin 0.0.2
+```
+
+Tags like `v0.0.2` also work. The workflow sets the Android version name from the tag and the version code from the workflow run number. It attaches `Nep-<tag>.apk` to a GitHub prerelease. The standalone build uses Expo's default debug signing key for testing only.
 
 ## Run locally
 
