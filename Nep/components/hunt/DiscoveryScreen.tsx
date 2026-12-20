@@ -133,9 +133,19 @@ export function DiscoveryScreen() {
         {sortedPins.length === 0 ? (
           <EmptyHuntState
             title="Khu vực này còn yên ắng"
-            body="Chưa có Gem nào quanh đây. Hãy làm mới hoặc mở Radar để kiểm tra tín hiệu gần nhất."
-            primaryLabel="Mở Radar cận cảnh"
-            onPrimary={() => router.push('/hunt/radar')}
+            body={
+              pins.length === 0
+                ? 'Chưa có Gem nào trong bán kính 5km. Hãy là người đầu tiên để lại dấu vết tại đây!'
+                : 'Không có Gem nào khớp từ khóa tìm kiếm.'
+            }
+            primaryLabel={pins.length === 0 ? 'Thả Gem đầu tiên' : 'Xóa tìm kiếm'}
+            onPrimary={() => {
+              if (pins.length === 0) {
+                router.push('/hunt/drop');
+              } else {
+                setQuery('');
+              }
+            }}
             secondaryLabel="Tải lại"
             onSecondary={handleRefresh}
           />

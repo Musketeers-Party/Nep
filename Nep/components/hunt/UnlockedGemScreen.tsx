@@ -141,7 +141,7 @@ export function UnlockedGemScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable
-          onPress={() => router.replace('/(drawer)/(tabs)')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(drawer)/(tabs)'))}
           style={styles.headerBtn}
           hitSlop={8}>
           <Ionicons name="close" size={20} color={palette.text} />

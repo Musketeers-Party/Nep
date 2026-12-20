@@ -13,6 +13,7 @@ export function EmptyHuntState({
   onPrimary,
   secondaryLabel = 'Làm mới',
   onSecondary,
+  onMinimize,
 }: {
   title?: string;
   body?: string;
@@ -20,9 +21,19 @@ export function EmptyHuntState({
   onPrimary?: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
+  onMinimize?: () => void;
 }) {
   return (
     <View style={styles.emptyCard}>
+      {onMinimize && (
+        <Pressable
+          onPress={onMinimize}
+          accessibilityLabel="Thu nhỏ thông báo"
+          hitSlop={10}
+          style={styles.minimizeBtn}>
+          <Ionicons name="chevron-down" size={18} color={palette.muted} />
+        </Pressable>
+      )}
       <View style={styles.emptyRadarBadge}>
         <Ionicons name="radio-outline" size={26} color={palette.purple} />
       </View>
@@ -117,6 +128,17 @@ const styles = StyleSheet.create({
     borderColor: palette.border,
     alignItems: 'center',
     gap: 12,
+  },
+  minimizeBtn: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyRadarBadge: {
     width: 56,
