@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
@@ -80,6 +81,22 @@ export function NeonMapCanvas({
     webViewRef.current?.injectJavaScript(js);
   }, [payload, viewCenter]);
 
+  useFocusEffect(
+    useCallback(() => {
+      const triggerRedraw = () => {
+        webViewRef.current?.injectJavaScript(
+          'window.nepInvalidate && window.nepInvalidate(); window.dispatchEvent(new Event("resize")); true;'
+        );
+      };
+      const t1 = setTimeout(triggerRedraw, 50);
+      const t2 = setTimeout(triggerRedraw, 250);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    }, [])
+  );
+
   function handleMessage(event: WebViewMessageEvent) {
     try {
       const msg = JSON.parse(event.nativeEvent.data) as
@@ -116,11 +133,12 @@ export function NeonMapCanvas({
       <WebView
         ref={webViewRef}
         source={{ html: initialHtml, baseUrl: 'https://nep.app' }}
-        style={styles.webview}
+        style={[styles.webview, { opacity: 0.99 }]}
         originWhitelist={['*']}
         javaScriptEnabled
         domStorageEnabled
         scrollEnabled={false}
+        overScrollMode="never"
         onMessage={handleMessage}
       />
     </View>

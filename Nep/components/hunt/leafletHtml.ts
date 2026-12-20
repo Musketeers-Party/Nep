@@ -303,6 +303,11 @@ export function buildLeafletHtml(initial: MapBridgePayload): string {
     }
 
     window.updateNepMap = render;
+    window.nepInvalidate = function () {
+      if (map) {
+        map.invalidateSize(true);
+      }
+    };
     render(state);
   </script>
 </body>

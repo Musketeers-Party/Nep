@@ -69,6 +69,7 @@ export function MapScreen() {
   const [selectedZone, setSelectedZone] = useState<HotZone | null>(null);
   const [showZoneSheet, setShowZoneSheet] = useState(false);
   const [pickerPins, setPickerPins] = useState<Pin[]>([]);
+  const [emptyMinimized, setEmptyMinimized] = useState(false);
 
   useEffect(() => {
     void dispatch(loadPolicy()).catch(() => undefined);
@@ -300,14 +301,39 @@ export function MapScreen() {
             <Text style={styles.loadingText}>Đang quét Gem quanh bạn...</Text>
           </View>
         ) : filteredPins.length === 0 ? (
-          <EmptyHuntState
-            title="Chưa có Gem quanh đây"
-            body="Hãy thử di chuyển hoặc làm mới bản đồ để tìm các góc bí mật mới."
-            primaryLabel="Mở Radar cận cảnh"
-            onPrimary={() => router.push('/hunt/radar')}
-            secondaryLabel="Làm mới bản đồ"
-            onSecondary={handleRecenter}
-          />
+          emptyMinimized ? (
+            <Pressable onPress={() => setEmptyMinimized(false)} style={styles.emptyMiniPill}>
+              <View style={styles.emptyMiniLeft}>
+                <Ionicons name="radio-outline" size={16} color={palette.purple} />
+                <Text style={styles.emptyMiniText}>Chưa có Gem quanh đây</Text>
+              </View>
+              <View style={styles.emptyMiniRight}>
+                <Text style={styles.emptyMiniAction}>Mở rộng</Text>
+                <Ionicons name="chevron-up" size={16} color={palette.pinkText} />
+              </View>
+            </Pressable>
+          ) : (
+            <EmptyHuntState
+              title="Chưa có Gem quanh đây"
+              body={
+                pins.length === 0
+                  ? 'Chưa có Gem nào trong bán kính 5km. Hãy là người đầu tiên để lại dấu vết tại đây!'
+                  : 'Không có Gem nào khớp bộ lọc hiện tại. Thử xóa bộ lọc để xem toàn bộ khu vực.'
+              }
+              primaryLabel={pins.length === 0 ? 'Thả Gem đầu tiên' : 'Xóa bộ lọc'}
+              onPrimary={() => {
+                if (pins.length === 0) {
+                  router.push('/hunt/drop');
+                } else {
+                  setSearchQuery('');
+                  setActiveFilter('all');
+                }
+              }}
+              secondaryLabel="Làm mới bản đồ"
+              onSecondary={handleRecenter}
+              onMinimize={() => setEmptyMinimized(true)}
+            />
+          )
         ) : highlightZone ? (
           <Pressable
             onPress={() => {
@@ -614,6 +640,37 @@ const styles = StyleSheet.create({
     color: palette.text,
     fontSize: 13.5,
     fontWeight: '600',
+  },
+  emptyMiniPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    backgroundColor: 'rgba(22, 16, 37, 0.94)',
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
+  emptyMiniLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  emptyMiniText: {
+    color: palette.text,
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  emptyMiniRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  emptyMiniAction: {
+    color: palette.pinkText,
+    fontSize: 12.5,
+    fontWeight: '700',
   },
   hotZoneCard: {
     flexDirection: 'row',
