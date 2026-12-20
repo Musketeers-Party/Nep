@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import * as Network from 'expo-network';
 import { AppState } from 'react-native';
 import { clearNearby, readNearby } from '../services/gemCache';
+import { readOwnedGems } from '../components/hunt/vaultStorage';
 import { Operation, RequestStatus } from '../types/requests';
 import { loadNearby } from './gems';
 import { actions, refresh } from './nep';
@@ -55,17 +56,25 @@ export function monitorNearby(account: string, app: typeof store) {
     );
   });
 
-  const restored = readNearby(account).then((snapshot) => {
-    const state = getState().nep;
-    if (
-      !stopped &&
-      snapshot &&
-      state.pinsSavedAt === null &&
-      state.requests[Operation.Nearby]?.status !== RequestStatus.Failed
-    ) {
-      dispatch(actions.pinsLoaded({ ...snapshot, fromCache: true }));
-    }
-  });
+  const restored = Promise.all([
+    readNearby(account).then((snapshot) => {
+      const state = getState().nep;
+      if (
+        !stopped &&
+        snapshot &&
+        state.pinsSavedAt === null &&
+        state.requests[Operation.Nearby]?.status !== RequestStatus.Failed
+      ) {
+        dispatch(actions.pinsLoaded({ ...snapshot, fromCache: true }));
+      }
+    }),
+    readOwnedGems(account).then((owned) => {
+      if (stopped) return;
+      for (const gem of owned) {
+        dispatch(actions.unlocked(gem));
+      }
+    }),
+  ]);
 
   function connectivity(network: Network.NetworkState) {
     if (stopped) return;
