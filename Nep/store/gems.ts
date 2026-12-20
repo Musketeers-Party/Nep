@@ -1,6 +1,7 @@
 import { ApiCode, HttpStatus, type ApiFailure } from '../types/api';
 import { ApiError } from '../utils/api';
 import { clearNearby, mapPins, readNearby, sameArea, saveNearby } from '../services/gemCache';
+import { saveOwnedGem } from '../components/hunt/vaultStorage';
 import { type UUID, type Picture } from '../types/shared';
 import {
   GemLimits,
@@ -125,7 +126,16 @@ export function createGem(input: CreateGem) {
   return run(
     Operation.Create,
     () => gemsApi.createGem(input),
-    (_, dispatch, state) => {
+    (created, dispatch, state) => {
+      const unlocked = {
+        ...created,
+        message: input.message.trim(),
+        has_image: false,
+      };
+      dispatch(actions.unlocked(unlocked));
+      if (state.nearbyAccount) {
+        refresh(saveOwnedGem(state.nearbyAccount, unlocked));
+      }
       refresh(dispatch(loadPass()));
       refreshMap(dispatch, state);
     },
