@@ -12,7 +12,7 @@ const destinations = {
   welcome: '/(onboarding)/welcome',
   nickname: '/(onboarding)/nickname',
   location: '/(onboarding)/location',
-  ready: '/(drawer)/(tabs)',
+  ready: '/(drawer)',
 } satisfies Record<string, Href>;
 
 function RootStack() {
@@ -26,7 +26,6 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={stage === 'ready'}>
         <Stack.Screen name="(drawer)" />
-        <Stack.Screen name="hunt" />
         <Stack.Screen
           name="modal"
           options={{ title: 'Modal', headerShown: true, presentation: 'modal' }}
