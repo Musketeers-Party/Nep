@@ -1,10 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { formatRemainingTime } from '~/components/hunt/geo';
+import { DEFAULT_POLICY, formatRemainingTime } from '~/components/hunt/geo';
 import { getCategoryMeta } from '~/components/hunt/huntData';
 import { EmptyHuntState } from '~/components/hunt/HuntStates';
 import { readSavedGems, type SavedGemEntry } from '~/components/hunt/vaultStorage';
@@ -12,8 +13,10 @@ import { AmbientGlow, palette } from '~/components/onboarding/UI';
 import { useAppSelector } from '~/store/store';
 
 export default function VaultTab() {
+  const { t } = useTranslation();
   const router = useRouter();
   const unlockedById = useAppSelector((s) => s.nep.unlockedById);
+  const radius = useAppSelector((s) => (s.nep.policy ?? DEFAULT_POLICY).unlock_radius_m);
   const [savedGems, setSavedGems] = useState<SavedGemEntry[]>([]);
 
   useFocusEffect(
@@ -29,16 +32,14 @@ export default function VaultTab() {
     <SafeAreaView edges={['top']} style={styles.safe}>
       <AmbientGlow color="#8c3296" secondaryColor="#4c2d96" cy="20%" opacity={0.24} />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>Kho Gem</Text>
-        <Text style={styles.subtitle}>
-          Những lời nhắn bạn đã mở khóa hoặc lưu lại trên hành trình.
-        </Text>
+        <Text style={styles.title}>{t('nav.vault')}</Text>
+        <Text style={styles.subtitle}>{t('vault.subtitle')}</Text>
 
         {combined.length === 0 ? (
           <EmptyHuntState
-            title="Kho Gem đang trống"
-            body="Hãy đi đến gần một Gem trong bán kính 20m để mở khóa và lưu lại những lời nhắn hay."
-            primaryLabel="Khám phá bản đồ"
+            title={t('vault.empty')}
+            body={t('vault.instructions', { radius })}
+            primaryLabel={t('vault.explore')}
             onPrimary={() => router.push('/(drawer)/(tabs)')}
           />
         ) : (
@@ -65,7 +66,7 @@ export default function VaultTab() {
                       “{gem.message}”
                     </Text>
                     <Text style={styles.meta}>
-                      {meta.label} · {gem.hint || 'Góc bí ẩn'} ·{' '}
+                      {t(meta.label)} · {gem.hint || t('common.unknownSpot')} ·{' '}
                       {formatRemainingTime(gem.expires_at)}
                     </Text>
                   </View>

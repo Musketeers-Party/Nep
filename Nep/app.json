@@ -27,7 +27,7 @@
           "backgroundColor": "#100c1d"
         }
       ],
-      "expo-localization",
+      ["expo-localization", { "supportedLocales": { "android": ["en", "vi", "fr"] } }],
       [
         "expo-location",
         {

@@ -1,10 +1,10 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Image,
@@ -26,7 +26,7 @@ import { ApiCode } from '~/types/api';
 import type { UUID } from '~/types/shared';
 import { ApiError } from '~/utils/api';
 import {
-  formatPassDate,
+  usePassValidity,
   PREMIUM_FEATURES,
   PREMIUM_PLANS,
   PremiumBadge,
@@ -37,7 +37,7 @@ import {
 // The server only simulates checkout on the QA environment (services/passService.ts).
 const CHECKOUT_ENABLED = process.env.EXPO_PUBLIC_NEP_ENV === 'qa';
 
-type Notice = { tone: 'info' | 'error' | 'success'; text: string };
+type Notice = { tone: 'info' | 'error' | 'success'; key: string };
 
 const noticeIcons = {
   info: 'information-circle-outline',
@@ -52,6 +52,7 @@ const noticeColors = {
 };
 
 export function PremiumScreen() {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const pass = useAppSelector((s) => s.nep.pass);
@@ -78,17 +79,11 @@ export function PremiumScreen() {
 
   async function upgrade() {
     if (!CHECKOUT_ENABLED) {
-      setNotice({
-        tone: 'info',
-        text: 'Bản thử nghiệm chưa mở thanh toán. Mọi tính năng cốt lõi của Nép vẫn miễn phí.',
-      });
+      setNotice({ tone: 'info', key: 'premium.disabled' });
       return;
     }
     if (anonymous !== false) {
-      setNotice({
-        tone: 'info',
-        text: 'Gói Premium cần tài khoản Google hoặc email. Tài khoản khách sẽ mất gói khi cài lại ứng dụng.',
-      });
+      setNotice({ tone: 'info', key: 'premium.account' });
       return;
     }
 
@@ -96,17 +91,15 @@ export function PremiumScreen() {
     setNotice(null);
     try {
       await dispatch(checkout(checkoutKey.current));
-      setNotice({ tone: 'success', text: 'Đã kích hoạt Nép Premium cho tài khoản của bạn.' });
+      setNotice({ tone: 'success', key: 'premium.success' });
     } catch (error) {
-      setNotice({ tone: 'error', text: checkoutErrorText(error) });
+      setNotice({ tone: 'error', key: checkoutErrorKey(error) });
     } finally {
       setBusy(false);
     }
   }
 
-  const until = formatPassDate(pass?.pro_expires_at);
-  let footnote = 'Thanh toán sẽ mở trong bản phát hành chính thức.';
-  if (CHECKOUT_ENABLED) footnote = 'Bản QA dùng thanh toán mô phỏng, không trừ tiền thật.';
+  const validity = usePassValidity(pass?.pro_expires_at);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -126,7 +119,7 @@ export function PremiumScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Đóng"
+            accessibilityLabel={t('alerts.actions.close')}
             hitSlop={8}
             onPress={close}
             style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}>
@@ -140,9 +133,7 @@ export function PremiumScreen() {
         <Text style={styles.title} accessibilityRole="header">
           Nép Premium
         </Text>
-        <Text style={styles.subtitle}>
-          Cá nhân hóa hành trình, không bán lợi thế: 100% tính năng cốt lõi vẫn miễn phí.
-        </Text>
+        <Text style={styles.subtitle}>{t('premium.subtitle')}</Text>
 
         <View style={styles.features}>
           {PREMIUM_FEATURES.map((feature) => (
@@ -154,10 +145,10 @@ export function PremiumScreen() {
                 style={styles.featureIcon}>
                 <Ionicons name={feature.icon} size={16} color={palette.text} />
               </LinearGradient>
-              <Text style={styles.featureText}>{feature.label}</Text>
+              <Text style={styles.featureText}>{t(feature.label)}</Text>
               {!feature.available && (
                 <View style={styles.soonTag}>
-                  <Text style={styles.soonText}>Sắp có</Text>
+                  <Text style={styles.soonText}>{t('premium.soon')}</Text>
                 </View>
               )}
             </View>
@@ -167,41 +158,47 @@ export function PremiumScreen() {
         {isPro ? (
           <View style={[styles.planCard, styles.planCardActive, styles.activeCard]}>
             <View style={styles.planHeader}>
-              <Text style={styles.planLabel}>Gói của bạn</Text>
+              <Text style={styles.planLabel}>{t('premium.yourPlan')}</Text>
               <View style={styles.tag}>
                 <Ionicons name="checkmark-circle" size={12} color={palette.cyan} />
-                <Text style={styles.tagText}>Đang hoạt động</Text>
+                <Text style={styles.tagText}>{t('premium.active')}</Text>
               </View>
             </View>
             <Text style={styles.planPrice}>Nép Premium</Text>
-            <Text style={styles.planPeriod}>
-              {until ? `Hiệu lực đến ${until}` : 'Đang áp dụng cho tài khoản này'}
-            </Text>
+            <Text style={styles.planPeriod}>{validity}</Text>
           </View>
         ) : (
           <View style={styles.plans} accessibilityRole="radiogroup">
             {PREMIUM_PLANS.map((option) => {
               const selected = option.id === plan;
+              const label = t(`premium.${option.id}`);
+              const price = option.price.toLocaleString(i18n.resolvedLanguage, {
+                style: 'currency',
+                currency: 'VND',
+              });
+              const discount = option.discount?.toLocaleString(i18n.resolvedLanguage, {
+                style: 'percent',
+              });
               return (
                 <Pressable
                   key={option.id}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={`${option.label}, ${option.price} ${option.period}`}
+                  accessibilityState={{ selected, checked: selected }}
+                  accessibilityLabel={[label, price, discount].filter(Boolean).join(', ')}
                   onPress={() => setPlan(option.id)}
                   style={[styles.planCard, selected && styles.planCardActive]}>
                   <View style={styles.planHeader}>
-                    <Text style={styles.planLabel}>{option.label}</Text>
-                    {option.badge && (
+                    <Text style={styles.planLabel}>{label}</Text>
+                    {discount && (
                       <View style={styles.tag}>
                         <Ionicons name="sparkles-outline" size={11} color={palette.cyan} />
-                        <Text style={styles.tagText}>{option.badge}</Text>
+                        <Text style={styles.tagText}>{discount}</Text>
                       </View>
                     )}
                   </View>
                   <Text style={styles.planPrice}>
-                    {option.price}
-                    <Text style={styles.planPeriod}> {option.period}</Text>
+                    {price}
+                    <Text style={styles.planPeriod}> {t(option.period)}</Text>
                   </Text>
                 </Pressable>
               );
@@ -220,27 +217,29 @@ export function PremiumScreen() {
                 color={noticeColors[notice.tone]}
               />
               <Text style={[styles.noticeText, { color: noticeColors[notice.tone] }]}>
-                {notice.text}
+                {t(notice.key)}
               </Text>
             </View>
           )}
           {isPro ? (
             <PremiumButton
-              title="Tiếp tục săn Gem"
+              title={t('premium.continue')}
               icon={<Ionicons name="compass-outline" size={20} color={palette.text} />}
               onPress={close}
             />
           ) : (
             <>
               <PremiumButton
-                title="Nâng cấp Premium"
+                title={t('premium.upgrade')}
                 icon={
                   <MaterialCommunityIcons name="crown-outline" size={21} color={palette.text} />
                 }
                 busy={busy}
                 onPress={() => void upgrade()}
               />
-              <Text style={styles.footnote}>{footnote}</Text>
+              <Text style={styles.footnote}>
+                {t(CHECKOUT_ENABLED ? 'premium.qa' : 'premium.release')}
+              </Text>
             </>
           )}
         </View>
@@ -249,14 +248,13 @@ export function PremiumScreen() {
   );
 }
 
-function checkoutErrorText(error: unknown) {
+function checkoutErrorKey(error: unknown) {
   if (error instanceof ApiError) {
-    if (error.code === ApiCode.NetworkError)
-      return 'Mất kết nối mạng. Kiểm tra kết nối rồi thử lại.';
-    if (error.code === ApiCode.Forbidden) return 'Tài khoản này chưa thể nâng cấp Premium.';
-    if (error.code === ApiCode.InProgress) return 'Yêu cầu nâng cấp đang được xử lý, vui lòng đợi.';
+    if (error.code === ApiCode.NetworkError) return 'alerts.messages.network';
+    if (error.code === ApiCode.Forbidden) return 'premium.forbidden';
+    if (error.code === ApiCode.InProgress) return 'premium.processing';
   }
-  return 'Không thể nâng cấp lúc này. Vui lòng thử lại sau.';
+  return 'premium.failed';
 }
 
 function PremiumButton({
@@ -495,6 +493,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   buttonLabel: {
+    flexShrink: 1,
+    textAlign: 'center',
     color: palette.text,
     fontSize: 16,
     lineHeight: 22,

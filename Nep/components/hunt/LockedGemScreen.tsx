@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,6 +21,7 @@ import { NeonMapCanvas } from './NeonMapCanvas';
 import { useHuntLocation } from './useHuntLocation';
 
 export function LockedGemScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { fix } = useHuntLocation(true);
@@ -37,10 +39,10 @@ export function LockedGemScreen() {
     return (
       <SafeAreaView style={styles.emptySafe}>
         <Ionicons name="alert-circle-outline" size={36} color={palette.pink} />
-        <Text style={styles.emptyTitle}>Gem không còn khả dụng</Text>
-        <Text style={styles.emptySub}>Gem này có thể đã hết hạn hoặc bị ẩn.</Text>
+        <Text style={styles.emptyTitle}>{t('locked.unavailable')}</Text>
+        <Text style={styles.emptySub}>{t('locked.expired')}</Text>
         <View style={styles.emptyBtn}>
-          <Action title="Về bản đồ" onPress={() => router.back()} />
+          <Action title={t('common.map')} onPress={() => router.back()} />
         </View>
       </SafeAreaView>
     );
@@ -72,7 +74,11 @@ export function LockedGemScreen() {
           metersPerScreenWidth={Math.max(220, distanceM * 2.4)}
         />
         <SafeAreaView edges={['top']} style={styles.mapTopBar}>
-          <Pressable onPress={() => router.back()} style={styles.closeBtn} hitSlop={8}>
+          <Pressable
+            accessibilityLabel={t('alerts.actions.close')}
+            onPress={() => router.back()}
+            style={styles.closeBtn}
+            hitSlop={8}>
             <Ionicons name="close" size={20} color={palette.text} />
           </Pressable>
         </SafeAreaView>
@@ -85,10 +91,10 @@ export function LockedGemScreen() {
             <Ionicons name="lock-closed" size={18} color={meta.color} />
           </View>
           <View style={styles.sheetTitles}>
-            <Text style={styles.sheetTitle}>Gem này vẫn đang bị khóa</Text>
+            <Text style={styles.sheetTitle}>{t('locked.title')}</Text>
             <Text style={styles.sheetSub}>
-              {meta.label} · {formatRemainingTime(pin.expires_at)}
-              {pin.seeded ? ' · Gem chính chủ Nép' : ''}
+              {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
+              {pin.seeded ? ` · ${t('common.official')}` : ''}
             </Text>
           </View>
         </View>
@@ -100,14 +106,14 @@ export function LockedGemScreen() {
           </Text>
           <View style={styles.redactedOverlay}>
             <Ionicons name="eye-off-outline" size={15} color={palette.muted} />
-            <Text style={styles.redactedLabel}>Chỉ đọc được khi bạn đứng tại đây</Text>
+            <Text style={styles.redactedLabel}>{t('locked.preview')}</Text>
           </View>
         </View>
 
         {/* Distance bar */}
         <View style={styles.distanceCard}>
           <View style={styles.distanceHeader}>
-            <Text style={styles.distanceLabel}>Bạn đang cách</Text>
+            <Text style={styles.distanceLabel}>{t('locked.distance')}</Text>
             <Text style={styles.distanceValue}>{formatDistance(distanceM)}</Text>
           </View>
           <View style={styles.progressTrack}>
@@ -119,21 +125,23 @@ export function LockedGemScreen() {
             />
           </View>
           <View style={styles.ruleRow}>
-            <Text style={styles.ruleNote}>Nép không cho đọc lời nhắn từ xa</Text>
-            <Text style={styles.ruleTarget}>cần ≤ {policy.unlock_radius_m}m</Text>
+            <Text style={styles.ruleNote}>{t('locked.rule')}</Text>
+            <Text style={styles.ruleTarget}>
+              {t('locked.target', { radius: policy.unlock_radius_m })}
+            </Text>
           </View>
         </View>
 
         <View style={styles.actions}>
           {inRange ? (
             <Action
-              title="Mở khóa Gem ngay"
+              title={t('common.unlock')}
               icon="lock-open-outline"
               onPress={() => router.replace(`/hunt/unlock/${pin.id}`)}
             />
           ) : (
             <Action
-              title="Bật Radar dẫn đường"
+              title={t('locked.radar')}
               icon="radio-outline"
               onPress={() => {
                 trackHuntStarted(pin.id, getDistanceBand(distanceM));
@@ -141,7 +149,7 @@ export function LockedGemScreen() {
               }}
             />
           )}
-          <Action title="Để sau" kind="link" onPress={() => router.back()} />
+          <Action title={t('common.later')} kind="link" onPress={() => router.back()} />
         </View>
       </SafeAreaView>
     </View>

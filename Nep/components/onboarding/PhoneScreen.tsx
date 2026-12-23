@@ -1,12 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { supabase } from '~/utils/supabase';
 
 import { Action, BackButton, errorMessage, Field, Page, typography } from './UI';
 
 export function PhoneScreen() {
+  const { t } = useTranslation();
+  const showAlert = useAppAlert();
   const router = useRouter();
   const [phone, setPhone] = useState('+84');
   const [sentTo, setSentTo] = useState('');
@@ -16,11 +20,11 @@ export function PhoneScreen() {
   async function submit() {
     const number = phone.replace(/[\s()-]/g, '');
     if (!sentTo && !/^\+[1-9]\d{6,14}$/.test(number)) {
-      Alert.alert('Số điện thoại không hợp lệ', 'Nhập cả mã quốc gia, ví dụ +84901234567.');
+      showAlert('invalidPhone', 'countryCode');
       return;
     }
     if (sentTo && !/^\d{6}$/.test(otp)) {
-      Alert.alert('Mã không hợp lệ', 'Nhập 6 chữ số trong tin nhắn SMS.');
+      showAlert('invalidCode', 'smsDigits');
       return;
     }
     setBusy(true);
@@ -34,7 +38,7 @@ export function PhoneScreen() {
         setSentTo(number);
       }
     } catch (error) {
-      Alert.alert(sentTo ? 'Không xác nhận được mã' : 'Không gửi được SMS', errorMessage(error));
+      showAlert(sentTo ? 'verificationFailed' : 'smsFailed', errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -48,16 +52,16 @@ export function PhoneScreen() {
         </View>
       }
       footer={
-        <Action title={sentTo ? 'Xác nhận mã' : 'Gửi mã SMS'} busy={busy} onPress={submit} />
+        <Action title={sentTo ? t('auth.verify') : t('auth.send')} busy={busy} onPress={submit} />
       }>
       <Text accessibilityRole="header" style={typography.title}>
-        {sentTo ? 'Nhập mã xác nhận' : 'Tiếp tục bằng số điện thoại'}
+        {sentTo ? t('auth.enterCode') : t('auth.phoneLogin')}
       </Text>
       {sentTo ? (
         <>
-          <Text style={typography.body}>Nhập mã SMS đã gửi tới {sentTo}.</Text>
+          <Text style={typography.body}>{t('auth.sent', { phone: sentTo })}</Text>
           <Field
-            label="Mã xác nhận"
+            label={t('auth.code')}
             keyboardType="number-pad"
             autoComplete="one-time-code"
             value={otp}
@@ -65,7 +69,7 @@ export function PhoneScreen() {
             maxLength={6}
           />
           <Action
-            title="Đổi số hoặc gửi lại mã"
+            title={t('auth.resend')}
             kind="link"
             disabled={busy}
             onPress={() => {
@@ -76,7 +80,7 @@ export function PhoneScreen() {
         </>
       ) : (
         <Field
-          label="Số điện thoại"
+          label={t('auth.phone')}
           keyboardType="phone-pad"
           autoComplete="tel"
           value={phone}

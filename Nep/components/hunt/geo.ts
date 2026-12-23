@@ -1,3 +1,5 @@
+import i18n, { t } from 'i18next';
+
 import type { Coordinates, Fix } from '~/types/gems';
 import type { Policy } from '~/types/policy';
 
@@ -41,45 +43,45 @@ export function bearingDegrees(from: Coordinates, to: Coordinates): number {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-const COMPASS_LABELS_VI = [
-  'Hướng Bắc',
-  'Hướng Đông Bắc',
-  'Hướng Đông',
-  'Hướng Đông Nam',
-  'Hướng Nam',
-  'Hướng Tây Nam',
-  'Hướng Tây',
-  'Hướng Tây Bắc',
+const COMPASS_LABELS = [
+  'compass.north',
+  'compass.northeast',
+  'compass.east',
+  'compass.southeast',
+  'compass.south',
+  'compass.southwest',
+  'compass.west',
+  'compass.northwest',
 ] as const;
 
-export function compassDirectionVi(degrees: number): string {
+export function compassDirection(degrees: number): string {
   const normalized = ((degrees % 360) + 360) % 360;
   const index = Math.round(normalized / 45) % 8;
-  return COMPASS_LABELS_VI[index];
+  return t(COMPASS_LABELS[index]);
 }
 
 export function formatDistance(meters: number): string {
   if (!Number.isFinite(meters) || meters < 0) return '—';
   if (meters < 1000) return `${Math.round(meters)}m`;
-  const km = meters / 1000;
-  return `${km.toFixed(1).replace('.', ',')}km`;
+  const km = (meters / 1000).toLocaleString(i18n.resolvedLanguage, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return `${km}km`;
 }
 
 export function formatRemainingTime(expiresAt: string, now = Date.now()): string {
   const diffMs = Date.parse(expiresAt) - now;
-  if (!Number.isFinite(diffMs) || diffMs <= 0) return 'Đã hết hạn';
-  const totalMinutes = Math.floor(diffMs / 60_000);
-  const hours = Math.floor(totalMinutes / 60);
+  if (!Number.isFinite(diffMs) || diffMs <= 0) return t('time.expired');
+  const totalMinutes = Math.max(1, Math.floor(diffMs / 60_000));
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor(totalMinutes / 60) % 24;
   const minutes = totalMinutes % 60;
-  if (hours >= 24) {
-    const days = Math.floor(hours / 24);
-    const remHours = hours % 24;
-    return remHours > 0 ? `Còn ${days} ngày ${remHours} giờ` : `Còn ${days} ngày`;
-  }
-  if (hours > 0) {
-    return minutes > 0 ? `Còn ${hours} giờ ${minutes} phút` : `Còn ${hours} giờ`;
-  }
-  return `Còn ${Math.max(1, minutes)} phút`;
+  const parts = [];
+  if (days) parts.push(t('time.days', { count: days }));
+  if (hours) parts.push(t('time.hours', { count: hours }));
+  if (!days && minutes) parts.push(t('time.minutes', { count: minutes }));
+  return t('time.remaining', { duration: parts.join(' ') });
 }
 
 export function getDistanceBand(meters: number): 'lt100' | '100_199' | '200_299' | 'gte300' {
@@ -89,23 +91,29 @@ export function getDistanceBand(meters: number): 'lt100' | '100_199' | '200_299'
   return 'gte300';
 }
 
+export type HuntMessage = { key: string; values?: Record<string, number | string> };
+
 export function validateFix(
   fix: Fix | null,
   policy: Policy,
   now = Date.now()
-): { ok: true } | { ok: false; reason: 'missing' | 'poor_accuracy' | 'stale'; message: string } {
+): { ok: true } | ({ ok: false; reason: 'missing' | 'poor_accuracy' | 'stale' } & HuntMessage) {
   if (!fix) {
     return {
       ok: false,
       reason: 'missing',
-      message: 'Chưa lấy được tín hiệu GPS hiện tại.',
+      key: 'location.missing',
     };
   }
   if (fix.accuracy_m > policy.max_accuracy_m) {
     return {
       ok: false,
       reason: 'poor_accuracy',
-      message: `Sai số GPS hiện tại là ±${Math.round(fix.accuracy_m)}m (cần ≤ ${policy.max_accuracy_m}m). Hãy di chuyển ra nơi thoáng hơn.`,
+      key: 'location.poorAccuracy',
+      values: {
+        accuracy: Math.round(fix.accuracy_m),
+        max: policy.max_accuracy_m,
+      },
     };
   }
   const ageSec = (now - Date.parse(fix.captured_at)) / 1000;
@@ -113,7 +121,7 @@ export function validateFix(
     return {
       ok: false,
       reason: 'stale',
-      message: 'Tín hiệu vị trí đã cũ. Hãy làm mới GPS trước khi mở khóa.',
+      key: 'location.stale',
     };
   }
   return { ok: true };

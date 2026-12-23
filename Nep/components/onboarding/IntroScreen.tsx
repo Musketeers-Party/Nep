@@ -1,45 +1,40 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Alert, Image, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useOnboarding } from './Onboarding';
 import { Action, AmbientGlow, errorMessage, Page, palette, typography } from './UI';
 
 const slides = [
   {
     image: require('~/assets/onboarding/pin.png'),
-    title: 'NÉP',
-    body: 'Khám phá những góc giấu kín của thành phố',
+    title: 'intro.brand',
+    body: 'intro.tagline',
   },
   {
     image: require('~/assets/onboarding/map.png'),
-    title: 'Lời nhắn giấu theo tọa độ',
-    body: 'Mỗi Gem là một lời nhắn ẩn danh gắn chặt với một điểm GPS có thật. Không ai đọc được từ xa.',
+    title: 'intro.coordinates',
+    body: 'intro.coordinatesBody',
   },
   {
     image: require('~/assets/onboarding/radar.png'),
-    title: 'Đến tận nơi để mở khóa',
-    body: 'Radar dẫn bạn đi từng bước. Chỉ khi đứng trong bán kính 15–20m, bí mật mới hé lộ.',
+    title: 'intro.arrive',
+    body: 'intro.arriveBody',
   },
   {
     image: require('~/assets/onboarding/timer.png'),
-    title: 'Mỗi Gem chỉ sống 24 giờ',
-    body: 'Chấm Good để tiếp sức cho lời nhắn hay, chọn Trap để nó sớm tan biến. Thành phố luôn có điều mới để tìm.',
+    title: 'intro.duration',
+    body: 'intro.durationBody',
   },
 ];
 
 const splashDots = ['#f54ca8', '#7f52c7', '#3a2a59'];
 
-export function SplashHero({
-  subtitle = 'Khám phá những góc giấu kín của thành phố',
-  footer,
-}: {
-  subtitle?: string;
-  footer?: ReactNode;
-}) {
+export function SplashHero({ subtitle, footer }: { subtitle: string; footer?: ReactNode }) {
   return (
     <SafeAreaView style={styles.splashSafe}>
       <StatusBar style="light" />
@@ -82,6 +77,8 @@ export function SplashHero({
 }
 
 export function IntroScreen() {
+  const { t } = useTranslation();
+  const showAlert = useAppAlert();
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const { finishIntro } = useOnboarding();
@@ -112,7 +109,7 @@ export function IntroScreen() {
     try {
       await finishIntro();
     } catch (error) {
-      Alert.alert('Không thể lưu tiến độ', errorMessage(error));
+      showAlert('progressFailed', errorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -131,19 +128,19 @@ export function IntroScreen() {
             {!last && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Bỏ qua"
+                accessibilityLabel={t('intro.skip')}
                 disabled={saving}
                 hitSlop={12}
                 onPress={complete}
                 style={({ pressed }) => (pressed || saving) && styles.dim}>
-                <Text style={styles.skipText}>Bỏ qua</Text>
+                <Text style={styles.skipText}>{t('intro.skip')}</Text>
               </Pressable>
             )}
           </View>
         }
         footer={
           <Action
-            title={last ? 'Bắt đầu khám phá' : 'Tiếp tục'}
+            title={last ? t('intro.start') : t('common.next')}
             icon={last ? 'arrow-forward' : undefined}
             onPress={() => (last ? void complete() : setIndex(index + 1))}
             busy={saving}
@@ -166,9 +163,9 @@ export function IntroScreen() {
               />
             </View>
             <Text style={styles.brand} accessibilityRole="header">
-              {slide.title}
+              {t(slide.title)}
             </Text>
-            <Text style={styles.splashSubtitle}>{slide.body}</Text>
+            <Text style={styles.splashSubtitle}>{t(slide.body)}</Text>
             <Text style={styles.creditInline}>Ba Chàng Lính Ngự Lâm</Text>
           </View>
         ) : (
@@ -186,7 +183,11 @@ export function IntroScreen() {
               <Pressable
                 key={title}
                 accessibilityRole="button"
-                accessibilityLabel={`Bước ${step + 1} trên ${slides.length}: ${title}`}
+                accessibilityLabel={t('intro.step', {
+                  step: step + 1,
+                  total: slides.length,
+                  title: t(title),
+                })}
                 accessibilityState={{ selected: active, disabled: saving }}
                 disabled={saving}
                 hitSlop={12}
@@ -200,9 +201,9 @@ export function IntroScreen() {
         {!first && (
           <>
             <Text style={typography.title} accessibilityRole="header">
-              {slide.title}
+              {t(slide.title)}
             </Text>
-            <Text style={typography.body}>{slide.body}</Text>
+            <Text style={typography.body}>{t(slide.body)}</Text>
           </>
         )}
       </Page>

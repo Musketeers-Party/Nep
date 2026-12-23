@@ -1,15 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DEFAULT_POLICY } from '~/components/hunt/geo';
+import { LanguageDropdown } from '~/components/LanguageDropdown';
 import { ResetOnboardingButton } from '~/components/onboarding/ResetOnboardingButton';
 import { AmbientGlow, palette } from '~/components/onboarding/UI';
 import { PremiumBadge, PremiumBanner } from '~/components/premium/PremiumUI';
 import { useAppSelector } from '~/store/store';
 
 export default function ProfileTab() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useAppSelector((s) => s.nep.profile);
   const pass = useAppSelector((s) => s.nep.pass);
@@ -20,29 +23,43 @@ export default function ProfileTab() {
     <SafeAreaView edges={['top']} style={styles.safe}>
       <AmbientGlow color="#8c3296" secondaryColor="#4c2d96" cy="18%" opacity={0.24} />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>Hồ sơ</Text>
+        <Text style={styles.title}>{t('nav.profile')}</Text>
 
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
             <Ionicons name="person" size={26} color={palette.pinkText} />
           </View>
           <View style={styles.profileMeta}>
-            <Text style={styles.nickname}>{profile?.username || 'Người khám phá ẩn danh'}</Text>
+            <Text style={styles.nickname}>{profile?.username || t('profile.anonymous')}</Text>
             {pass?.plan === 'pro' && <PremiumBadge />}
-            <Text style={styles.sub}>Đã mở khóa {unlockedCount} Gem trong phiên</Text>
+            <Text style={styles.sub}>{t('profile.unlocked', { count: unlockedCount })}</Text>
           </View>
         </View>
 
         <PremiumBanner pass={pass} onPress={() => router.push('/premium')} />
 
         <View style={styles.policyCard}>
-          <Text style={styles.sectionTitle}>Quy tắc săn Gem hiện tại</Text>
-          <Text style={styles.ruleLine}>• Bán kính mở khóa: ≤ {policy.unlock_radius_m}m</Text>
-          <Text style={styles.ruleLine}>• Sai số GPS tối đa: ≤ {policy.max_accuracy_m}m</Text>
+          <Text style={styles.sectionTitle}>{t('profile.rules')}</Text>
           <Text style={styles.ruleLine}>
-            • Good: +{Math.round(policy.good_delta_seconds / 3600)} giờ · Trap:{' '}
-            {Math.round(policy.trap_delta_seconds / 3600)} giờ
+            • {t('profile.radius', { radius: policy.unlock_radius_m })}
           </Text>
+          <Text style={styles.ruleLine}>
+            • {t('profile.accuracy', { accuracy: policy.max_accuracy_m })}
+          </Text>
+          <Text style={styles.ruleLine}>
+            •{' '}
+            {t('profile.votes', {
+              good: Math.round(policy.good_delta_seconds / 3600),
+              trap: Math.round(policy.trap_delta_seconds / 3600),
+            })}
+          </Text>
+        </View>
+
+        <View style={styles.policyCard}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            {t('settings.title')}
+          </Text>
+          <LanguageDropdown />
         </View>
 
         <ResetOnboardingButton />

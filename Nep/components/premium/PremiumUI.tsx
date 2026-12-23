@@ -1,8 +1,8 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PassStatus } from '~/types/passes';
@@ -12,38 +12,40 @@ export type PlanId = 'monthly' | 'yearly';
 // Display prices from the Figma design. Checkout does not send a plan yet (services/passService.ts).
 export const PREMIUM_PLANS: {
   id: PlanId;
-  label: string;
-  price: string;
+  price: number;
   period: string;
-  badge?: string;
+  discount?: number;
 }[] = [
-  { id: 'monthly', label: 'Theo tháng', price: '39.000đ', period: '/tháng' },
-  { id: 'yearly', label: 'Theo năm', price: '349.000đ', period: '/năm', badge: '-25%' },
+  { id: 'monthly', price: 39_000, period: 'premium.perMonth' },
+  { id: 'yearly', price: 349_000, period: 'premium.perYear', discount: -0.25 },
 ];
 
-// Set `available` to true when a benefit ships so its "Sắp có" tag disappears.
 export const PREMIUM_FEATURES: {
   icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
   available: boolean;
 }[] = [
-  { icon: 'sparkles', label: 'Đổi màu Radar và avatar phát sáng', available: false },
-  { icon: 'infinite', label: 'Thả 1 Gem bất tử trong 7 ngày', available: true },
-  { icon: 'shield-checkmark-outline', label: 'Vé bảo hộ chặn lượt Trap ác ý', available: false },
-  { icon: 'mic-outline', label: 'Thả Gem bằng giọng nói hoặc hình ảnh', available: false },
+  { icon: 'sparkles', label: 'premium.colors', available: false },
+  { icon: 'infinite', label: 'premium.week', available: true },
+  { icon: 'shield-checkmark-outline', label: 'premium.shield', available: false },
+  { icon: 'mic-outline', label: 'premium.media', available: false },
 ];
 
 export const premiumGradient = ['#f54ca8', '#ae52f3', '#6e6bff'] as const;
 
 const BADGE_INK = '#3b2408';
 
-export function formatPassDate(value?: string) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
+export function usePassValidity(value?: string) {
+  const { t, i18n } = useTranslation();
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return t('premium.onAccount');
+  return t('premium.until', {
+    date: date.toLocaleDateString(i18n.resolvedLanguage, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }),
+  });
 }
 
 export function PremiumBadge() {
@@ -60,11 +62,9 @@ export function PremiumBadge() {
 }
 
 export function PremiumBanner({ pass, onPress }: { pass: PassStatus | null; onPress: () => void }) {
-  const until = formatPassDate(pass?.pro_expires_at);
-  let subtitle = 'Gem bất tử 7 ngày, sắp có Radar đổi màu và avatar phát sáng.';
-  if (pass?.plan === 'pro') {
-    subtitle = until ? `Đang hoạt động đến ${until}.` : 'Đang hoạt động trên tài khoản này.';
-  }
+  const { t } = useTranslation();
+  const validity = usePassValidity(pass?.pro_expires_at);
+  const subtitle = pass?.plan === 'pro' ? validity : t('premium.banner');
 
   return (
     <Pressable

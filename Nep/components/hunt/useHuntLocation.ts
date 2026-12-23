@@ -1,5 +1,6 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
 
 import type { Fix } from '~/types/gems';
@@ -17,11 +18,11 @@ export function toFix(location: Location.LocationObject): Fix {
 }
 
 export function useHuntLocation(active = true) {
+  const { t } = useTranslation();
   const [fix, setFix] = useState<Fix | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   const [status, setStatus] = useState<LocationStatus>('loading');
   const [canAskAgain, setCanAskAgain] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const watcherRef = useRef<Location.LocationSubscription | null>(null);
   const headingRef = useRef<Location.LocationSubscription | null>(null);
@@ -35,7 +36,6 @@ export function useHuntLocation(active = true) {
 
   const refresh = useCallback(() => {
     setStatus('loading');
-    setErrorMessage(null);
     setAttempt((value) => value + 1);
   }, []);
 
@@ -55,7 +55,6 @@ export function useHuntLocation(active = true) {
 
         if (!perm.granted) {
           setStatus('denied');
-          setErrorMessage('Nép cần quyền truy cập vị trí để hiển thị bản đồ và mở khóa Gem.');
           return;
         }
 
@@ -63,7 +62,6 @@ export function useHuntLocation(active = true) {
         if (cancelled) return;
         if (!servicesEnabled) {
           setStatus('services_disabled');
-          setErrorMessage('Dịch vụ vị trí (GPS) đang tắt trên thiết bị.');
           return;
         }
 
@@ -103,12 +101,9 @@ export function useHuntLocation(active = true) {
             setHeading(h.magHeading);
           }
         }).catch(() => null);
-      } catch (err) {
+      } catch {
         if (cancelled) return;
         setStatus('error');
-        setErrorMessage(
-          err instanceof Error ? err.message : 'Không thể xác định được vị trí hiện tại.'
-        );
       }
     }
 
@@ -135,11 +130,13 @@ export function useHuntLocation(active = true) {
   const getFreshFix = useCallback(async (): Promise<Fix> => {
     const perm = await Location.getForegroundPermissionsAsync();
     if (!perm.granted) {
-      throw new Error('Chưa cấp quyền vị trí.');
+      setStatus('denied');
+      throw new Error(t('location.denied'));
     }
     const servicesEnabled = await Location.hasServicesEnabledAsync();
     if (!servicesEnabled) {
-      throw new Error('Dịch vụ vị trí (GPS) đang tắt.');
+      setStatus('services_disabled');
+      throw new Error(t('location.services_disabled'));
     }
     const fresh = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.BestForNavigation,
@@ -148,14 +145,15 @@ export function useHuntLocation(active = true) {
     setFix(nextFix);
     setStatus('ready');
     return nextFix;
-  }, []);
+  }, [t]);
 
   return {
     fix,
     heading,
     status,
     canAskAgain,
-    errorMessage,
+    errorMessage:
+      status === 'denied' || status === 'services_disabled' ? t(`location.${status}`) : null,
     refresh,
     getFreshFix,
   };

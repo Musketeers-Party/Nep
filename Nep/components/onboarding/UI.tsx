@@ -1,4 +1,4 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -101,10 +101,11 @@ export function Page({
 }
 
 export function BackButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Quay lại"
+      accessibilityLabel={t('common.back')}
       disabled={disabled}
       hitSlop={8}
       onPress={onPress}
@@ -190,7 +191,28 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Có lỗi xảy ra. Vui lòng thử lại.';
+  if (!error || typeof error !== 'object') return 'retry';
+  if ('status' in error && error.status === 429) return 'rateLimited';
+  if ('name' in error && error.name === 'AuthRetryableFetchError') return 'network';
+  switch ('code' in error ? error.code : undefined) {
+    case 'NETWORK_ERROR':
+      return 'network';
+    case 'UNAUTHORIZED':
+      return 'sessionExpired';
+    case 'invalid_credentials':
+      return 'invalidCredentials';
+    case 'email_not_confirmed':
+      return 'confirmEmail';
+    case 'otp_expired':
+      return 'expiredCode';
+    case 'weak_password':
+      return 'weakPassword';
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'existingAccount';
+    default:
+      return 'retry';
+  }
 }
 
 const styles = StyleSheet.create({

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import type { Coordinates, Pin } from '~/types/gems';
@@ -41,12 +42,14 @@ export function NeonMapCanvas({
   showRouteLine = false,
   height,
 }: NeonMapCanvasProps) {
+  const { t } = useTranslation();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const lastCenterRef = useRef(viewCenter);
 
   const payload = useMemo(
     () =>
       buildMapPayload({
+        t,
         userLocation,
         viewCenter,
         pins,
@@ -65,6 +68,7 @@ export function NeonMapCanvas({
       selectedPinId,
       selectedZoneId,
       showRouteLine,
+      t,
       userLocation,
       viewCenter,
     ]
@@ -125,7 +129,7 @@ export function NeonMapCanvas({
     <View style={[styles.container, height ? { height } : StyleSheet.absoluteFill]}>
       <iframe
         ref={iframeRef}
-        title="Nep Map"
+        title={t('map.name')}
         srcDoc={initialHtml}
         style={{ width: '100%', height: '100%', border: 'none', backgroundColor: '#0c0818' }}
       />

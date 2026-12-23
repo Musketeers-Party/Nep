@@ -1,10 +1,12 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
+import { isRunningInExpoGo } from 'expo';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { supabase } from '~/utils/supabase';
 
 import { signInWithGoogle } from './oauth';
@@ -69,10 +71,16 @@ function WelcomeMapBackdrop() {
 }
 
 export function WelcomeScreen() {
+  const { t } = useTranslation();
+  const showAlert = useAppAlert();
   const router = useRouter();
   const [pending, setPending] = useState<'google' | 'guest'>();
 
   async function signIn(method: 'google' | 'guest') {
+    if (method === 'google' && isRunningInExpoGo()) {
+      showAlert('googleFailed', 'androidBuild');
+      return;
+    }
     setPending(method);
     try {
       if (method === 'google') {
@@ -82,7 +90,7 @@ export function WelcomeScreen() {
         if (error) throw error;
       }
     } catch (error) {
-      Alert.alert('Không thể đăng nhập', errorMessage(error));
+      showAlert(method === 'google' ? 'googleFailed' : 'loginFailed', errorMessage(error));
     } finally {
       setPending(undefined);
     }
@@ -92,11 +100,7 @@ export function WelcomeScreen() {
     <Page
       alignCenter
       backdrop={<WelcomeMapBackdrop />}
-      footer={
-        <Text style={styles.legal}>
-          Khi tiếp tục, bạn đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư của Nép.
-        </Text>
-      }>
+      footer={<Text style={styles.legal}>{t('welcome.terms')}</Text>}>
       <View style={styles.hero}>
         <View style={styles.markGlow}>
           <View style={styles.markFrame}>
@@ -106,23 +110,23 @@ export function WelcomeScreen() {
         <Text
           accessibilityRole="header"
           style={[typography.title, typography.center, styles.title]}>
-          Chào mừng đến với Nép
+          {t('welcome.title')}
         </Text>
         <Text style={[typography.body, typography.center, styles.subtitle]}>
-          Đăng nhập để bắt đầu săn Gem. Danh tính của bạn luôn ẩn với người chơi khác.
+          {t('welcome.body')}
         </Text>
       </View>
 
       <View style={styles.actions}>
         <Action
-          title="Tiếp tục với Google"
+          title={t('welcome.google')}
           icon="logo-google"
           disabled={pending === 'guest'}
           busy={pending === 'google'}
           onPress={() => signIn('google')}
         />
         <Action
-          title="Tiếp tục bằng email"
+          title={t('welcome.email')}
           kind="secondary"
           disabled={pending !== undefined}
           onPress={() => router.push('/(onboarding)/email')}
@@ -130,12 +134,12 @@ export function WelcomeScreen() {
 
         <View style={styles.dividerRow}>
           <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>hoặc</Text>
+          <Text style={styles.dividerText}>{t('welcome.or')}</Text>
           <View style={styles.dividerLine} />
         </View>
 
         <Action
-          title="Dạo một vòng, chưa cần tài khoản"
+          title={t('welcome.guest')}
           kind="link"
           disabled
           busy={pending === 'guest'}

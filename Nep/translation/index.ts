@@ -1,6 +1,7 @@
 import { init18n } from '../core/i18n/init';
 import en from './en.json';
 import fr from './fr.json';
+import vi from './vi.json';
 
 export const resources = {
   en: {
@@ -8,6 +9,9 @@ export const resources = {
   },
   fr: {
     translation: fr,
+  },
+  vi: {
+    translation: vi,
   },
 };
 

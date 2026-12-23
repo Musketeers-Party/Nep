@@ -1,10 +1,10 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Alert, AppState } from 'react-native';
+import { AppState } from 'react-native';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useAppDispatch } from '~/store/store';
 import { prefetchNearby } from '~/store/nearby';
 import { refresh } from '~/store/nep';
@@ -36,6 +36,7 @@ export function useOnboarding() {
 }
 
 export function OnboardingProvider({ children }: { children: ReactNode }) {
+  const showAlert = useAppAlert();
   const dispatch = useAppDispatch();
   const [seenIntro, setSeenIntro] = useState<boolean | null>(null);
   const [userId, setUserId] = useState<string | null | undefined>(undefined);
@@ -94,9 +95,9 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     void Linking.getInitialURL()
       .then(exchangeOAuthCallback)
       .catch((error: unknown) => {
-        Alert.alert('Không thể đăng nhập bằng Google', errorMessage(error));
+        showAlert('googleFailed', errorMessage(error));
       });
-  }, []);
+  }, [showAlert]);
 
   useEffect(() => {
     if (!userId) return;

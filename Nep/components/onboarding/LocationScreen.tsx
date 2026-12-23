@@ -1,10 +1,11 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useOnboarding } from './Onboarding';
 import { Action, AmbientGlow, errorMessage, Page, palette, typography } from './UI';
 
@@ -14,25 +15,27 @@ const points = [
     color: palette.pink,
     bg: 'rgba(245, 76, 168, 0.14)',
     border: 'rgba(245, 76, 168, 0.34)',
-    label: 'Mở khóa Gem trong bán kính 15–20m',
+    label: 'location.unlock',
   },
   {
     icon: 'eye-off-outline',
     color: palette.purple,
     bg: 'rgba(155, 107, 255, 0.14)',
     border: 'rgba(155, 107, 255, 0.34)',
-    label: 'Vị trí của bạn luôn ẩn với người chơi khác',
+    label: 'location.private',
   },
   {
     icon: 'settings-outline',
     color: palette.cyan,
     bg: 'rgba(51, 209, 235, 0.14)',
     border: 'rgba(51, 209, 235, 0.34)',
-    label: 'Có thể tắt bất cứ lúc nào trong Cài đặt',
+    label: 'location.settings',
   },
 ] as const;
 
 export function LocationScreen() {
+  const { t } = useTranslation();
+  const showAlert = useAppAlert();
   const { requestLocation, canAskLocation } = useOnboarding();
   const [busy, setBusy] = useState(false);
 
@@ -42,21 +45,17 @@ export function LocationScreen() {
       if (canAskLocation) await requestLocation();
       else await Linking.openSettings();
     } catch (error) {
-      Alert.alert('Không thể mở quyền vị trí', errorMessage(error));
+      showAlert('locationFailed', errorMessage(error));
     } finally {
       setBusy(false);
     }
   }
 
   function remindLater() {
-    Alert.alert(
-      'Cần quyền vị trí để khám phá',
-      'Nép cần quyền vị trí khi dùng app để Radar dẫn đường và mở khóa Gem quanh bạn.',
-      [
-        { text: 'Đóng', style: 'cancel' },
-        { text: canAskLocation ? 'Cấp quyền' : 'Mở Cài đặt', onPress: () => void allow() },
-      ]
-    );
+    showAlert('locationRequired', 'locationRequired', {
+      variant: 'location',
+      action: { title: canAskLocation ? 'allowLocation' : 'openSettings', onPress: allow },
+    });
   }
 
   return (
@@ -66,12 +65,12 @@ export function LocationScreen() {
       footer={
         <>
           <Action
-            title={canAskLocation ? 'Cho phép truy cập vị trí' : 'Mở Cài đặt để cấp quyền'}
+            title={canAskLocation ? t('location.allow') : t('location.openSettings')}
             icon="locate-outline"
             onPress={allow}
             busy={busy}
           />
-          <Action title="Để sau" kind="link" disabled={busy} onPress={remindLater} />
+          <Action title={t('common.later')} kind="link" disabled={busy} onPress={remindLater} />
         </>
       }>
       <View
@@ -106,10 +105,10 @@ export function LocationScreen() {
       </View>
 
       <Text accessibilityRole="header" style={[typography.title, typography.center, styles.title]}>
-        Cho phép Nép biết bạn{'\n'}đang ở đâu
+        {t('location.title')}
       </Text>
       <Text style={[typography.body, typography.center, styles.subtitle]}>
-        Vị trí chính xác giúp Radar dẫn đường và mở khóa Gem khi bạn đến đủ gần.
+        {t('location.body')}
       </Text>
 
       <View style={styles.panel}>
@@ -119,7 +118,7 @@ export function LocationScreen() {
               style={[styles.pointBadge, { backgroundColor: point.bg, borderColor: point.border }]}>
               <Ionicons name={point.icon} size={17} color={point.color} />
             </View>
-            <Text style={styles.pointText}>{point.label}</Text>
+            <Text style={styles.pointText}>{t(point.label)}</Text>
           </View>
         ))}
       </View>

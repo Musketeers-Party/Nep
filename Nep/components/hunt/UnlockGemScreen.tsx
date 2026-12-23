@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -16,6 +17,7 @@ import {
   formatDistance,
   formatRemainingTime,
   haversineMeters,
+  type HuntMessage,
   validateFix,
 } from './geo';
 import { getCategoryMeta } from './huntData';
@@ -30,6 +32,7 @@ const RADIUS = (RING_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 export function UnlockGemScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,7 +45,7 @@ export function UnlockGemScreen() {
   const [holding, setHolding] = useState(false);
   const [holdProgress, setHoldProgress] = useState(0);
   const [unlocking, setUnlocking] = useState(false);
-  const [errorText, setErrorText] = useState<string | null>(null);
+  const [error, setError] = useState<HuntMessage | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const holdStartRef = useRef<number>(0);
   const triggeredRef = useRef(false);
@@ -64,13 +67,13 @@ export function UnlockGemScreen() {
   const performUnlock = useCallback(async () => {
     if (!pin) return;
     setUnlocking(true);
-    setErrorText(null);
+    setError(null);
 
     try {
       const freshFix = await getFreshFix();
       const check = validateFix(freshFix, policy);
       if (!check.ok) {
-        setErrorText(check.message);
+        setError(check);
         setHoldProgress(0);
         setUnlocking(false);
         return;
@@ -78,9 +81,13 @@ export function UnlockGemScreen() {
 
       const freshDist = haversineMeters(freshFix, pin);
       if (freshDist > policy.unlock_radius_m) {
-        setErrorText(
-          `Bạn đang cách ${formatDistance(freshDist)}. Hãy tiến vào trong bán kính ${policy.unlock_radius_m}m để mở khóa.`
-        );
+        setError({
+          key: 'unlock.tooFar',
+          values: {
+            distance: formatDistance(freshDist),
+            radius: policy.unlock_radius_m,
+          },
+        });
         setHoldProgress(0);
         setUnlocking(false);
         return;
@@ -99,16 +106,16 @@ export function UnlockGemScreen() {
         }
         if (err.code === ApiCode.NetworkError) {
           trackUnlockResult(pin.id, 'network_error');
-          setErrorText('Mất kết nối mạng. Vui lòng thử giữ lại để mở khóa.');
+          setError({ key: 'unlock.network' });
         } else if (err.status && err.status >= 500) {
           trackUnlockResult(pin.id, 'server_error');
-          setErrorText('Máy chủ tạm bận. Hãy thử lại sau vài giây.');
+          setError({ key: 'unlock.busy' });
         } else {
           trackUnlockResult(pin.id, 'expected_rejection');
-          setErrorText(err.message || 'Không thể mở khóa Gem lúc này.');
+          setError({ key: err.code === 'OUT_OF_RANGE' ? 'unlocked.approach' : 'unlock.failed' });
         }
       } else {
-        setErrorText(err instanceof Error ? err.message : 'Không thể lấy GPS chính xác.');
+        setError({ key: 'location.help' });
       }
     } finally {
       setUnlocking(false);
@@ -128,7 +135,7 @@ export function UnlockGemScreen() {
 
   const startHold = useCallback(() => {
     if (unlocking || !pin) return;
-    setErrorText(null);
+    setError(null);
     triggeredRef.current = false;
     setHolding(true);
     holdStartRef.current = Date.now();
@@ -159,11 +166,19 @@ export function UnlockGemScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.closeBtn} hitSlop={8}>
+        <Pressable
+          accessibilityLabel={t('alerts.actions.close')}
+          onPress={() => router.back()}
+          style={styles.closeBtn}
+          hitSlop={8}>
           <Ionicons name="close" size={20} color={palette.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Mở khóa Gem</Text>
-        <Pressable onPress={refreshLocation} style={styles.closeBtn} hitSlop={8}>
+        <Text style={styles.headerTitle}>{t('unlock.title')}</Text>
+        <Pressable
+          accessibilityLabel={t('radar.rescan')}
+          onPress={refreshLocation}
+          style={styles.closeBtn}
+          hitSlop={8}>
           <Ionicons name="locate-outline" size={18} color={palette.cyan} />
         </Pressable>
       </View>
@@ -172,7 +187,7 @@ export function UnlockGemScreen() {
       <View style={styles.distancePill}>
         <Ionicons name="radio-outline" size={14} color={palette.cyan} />
         <Text style={styles.distancePillText}>
-          Bạn đang cách {formatDistance(distanceM)}
+          {t('unlock.distance', { distance: formatDistance(distanceM) })}
           {fix ? ` · GPS ±${Math.round(fix.accuracy_m)}m` : ''}
         </Text>
       </View>
@@ -199,16 +214,16 @@ export function UnlockGemScreen() {
 
       {/* Copy */}
       <View style={styles.copyWrap}>
-        <Text style={[typography.title, typography.center]}>Bạn đã đến rất gần!</Text>
+        <Text style={[typography.title, typography.center]}>{t('unlock.close')}</Text>
         <Text style={[typography.body, typography.center, styles.subtitle]}>
-          Giữ nút bên dưới trong 2 giây để mở khóa lời nhắn đang ẩn tại đây.
+          {t('unlock.instructions')}
         </Text>
       </View>
 
-      {errorText && (
+      {error && (
         <View style={styles.errorBanner}>
           <Ionicons name="alert-circle-outline" size={16} color={palette.gold} />
-          <Text style={styles.errorText}>{errorText}</Text>
+          <Text style={styles.errorText}>{t(error.key, error.values)}</Text>
         </View>
       )}
 
@@ -219,7 +234,7 @@ export function UnlockGemScreen() {
           onPressOut={stopHold}
           disabled={unlocking}
           accessibilityRole="button"
-          accessibilityLabel="Giữ để mở khóa Gem"
+          accessibilityLabel={t('unlock.holdLabel')}
           style={styles.holdWrapper}>
           <Svg width={RING_SIZE} height={RING_SIZE} style={styles.ringSvg}>
             <Circle
@@ -264,16 +279,16 @@ export function UnlockGemScreen() {
 
         <Text style={styles.holdStatus}>
           {unlocking
-            ? 'Đang xác thực vị trí...'
+            ? t('unlock.checking')
             : holding
-              ? `Đang giữ · ${pctInt}%`
-              : 'Nhấn giữ để mở khóa'}
+              ? t('unlock.holding', { percent: pctInt })
+              : t('unlock.hold')}
         </Text>
 
         {pin && (
           <Text style={styles.footerMeta}>
-            {meta.glyph} {meta.label} · {formatRemainingTime(pin.expires_at)}
-            {pin.seeded ? ' · Nép Seed' : ''}
+            {meta.glyph} {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
+            {pin.seeded ? ` · ${t('common.official')}` : ''}
           </Text>
         )}
       </View>

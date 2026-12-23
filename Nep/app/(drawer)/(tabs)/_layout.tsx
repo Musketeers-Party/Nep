@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs, useRouter } from 'expo-router';
@@ -8,6 +9,7 @@ import { BOTTOM_TAB_BAR_GAP, BOTTOM_TAB_BAR_HEIGHT } from '~/components/bottomTa
 import { palette } from '~/components/onboarding/UI';
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const tabBarStyle = [styles.tabBar, { marginBottom: bottom + BOTTOM_TAB_BAR_GAP }];
@@ -24,7 +26,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Bản đồ',
+          title: t('nav.map'),
           tabBarStyle: [...tabBarStyle, styles.floatingTabBar],
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'map' : 'map-outline'} size={21} color={color} />
@@ -34,7 +36,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="two"
         options={{
-          title: 'Khám phá',
+          title: t('nav.discover'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'compass' : 'compass-outline'} size={21} color={color} />
           ),
@@ -50,6 +52,7 @@ export default function TabLayout() {
         }}
         options={{
           title: '',
+          tabBarAccessibilityLabel: t('drop.title'),
           tabBarIcon: () => (
             <View style={styles.dropWrap}>
               <LinearGradient
@@ -66,7 +69,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="vault"
         options={{
-          title: 'Kho Gem',
+          title: t('nav.vault'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'mail-open' : 'mail-open-outline'} size={21} color={color} />
           ),
@@ -75,7 +78,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Hồ sơ',
+          title: t('nav.profile'),
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'person' : 'person-outline'} size={21} color={color} />
           ),

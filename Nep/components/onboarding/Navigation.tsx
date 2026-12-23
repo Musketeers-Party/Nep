@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { Redirect, Stack, type Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { AppAlertProvider } from '~/components/AppAlert';
 
 import { SplashHero } from './IntroScreen';
 import { OnboardingProvider, useOnboarding } from './Onboarding';
@@ -16,6 +19,7 @@ const destinations = {
 } satisfies Record<string, Href>;
 
 function RootStack() {
+  const { t } = useTranslation();
   const { stage } = useOnboarding();
   const onboarding = stage !== 'ready' && stage !== 'loading' && stage !== 'error';
   return (
@@ -33,7 +37,7 @@ function RootStack() {
         />
         <Stack.Screen
           name="modal"
-          options={{ title: 'Modal', headerShown: true, presentation: 'modal' }}
+          options={{ title: t('nav.modal'), headerShown: true, presentation: 'modal' }}
         />
       </Stack.Protected>
     </Stack>
@@ -44,29 +48,28 @@ export function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <OnboardingProvider>
-          <RootStack />
-        </OnboardingProvider>
+        <AppAlertProvider>
+          <OnboardingProvider>
+            <RootStack />
+          </OnboardingProvider>
+        </AppAlertProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
 export function StartupScreen() {
+  const { t } = useTranslation();
   const { stage, retry } = useOnboarding();
   if (stage !== 'loading' && stage !== 'error') return <Redirect href={destinations[stage]} />;
 
   return (
     <SplashHero
-      subtitle={
-        stage === 'error'
-          ? 'Không thể mở Nép. Kiểm tra kết nối và thử lại.'
-          : 'Khám phá những góc giấu kín của thành phố'
-      }
+      subtitle={stage === 'error' ? t('intro.startupError') : t('intro.tagline')}
       footer={
         stage === 'error' ? (
           <View style={styles.retry}>
-            <Action title="Thử lại" onPress={retry} />
+            <Action title={t('common.retry')} onPress={retry} />
           </View>
         ) : undefined
       }

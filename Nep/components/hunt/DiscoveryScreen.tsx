@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -31,6 +32,7 @@ import { trackHuntStarted } from './huntTelemetry';
 import { useHuntLocation } from './useHuntLocation';
 
 export function DiscoveryScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { fix } = useHuntLocation(true);
@@ -69,8 +71,8 @@ export function DiscoveryScreen() {
   }, [pins, query, userCoord]);
 
   const hotZones = useMemo(
-    () => buildHotZones(sortedPins, userCoord ?? { latitude: 10.7769, longitude: 106.7009 }),
-    [sortedPins, userCoord]
+    () => buildHotZones(sortedPins, userCoord ?? { latitude: 10.7769, longitude: 106.7009 }, t),
+    [sortedPins, userCoord, t]
   );
 
   const featuredZone = hotZones[0] ?? null;
@@ -107,11 +109,11 @@ export function DiscoveryScreen() {
         }>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Khám phá</Text>
+          <Text style={styles.headerTitle}>{t('nav.discover')}</Text>
           <Pressable
             onPress={() => setShowSearch((prev) => !prev)}
             style={styles.searchBtn}
-            accessibilityLabel="Tìm kiếm Gem">
+            accessibilityLabel={t('discovery.search')}>
             <Ionicons name={showSearch ? 'close' : 'search'} size={20} color={palette.text} />
           </Pressable>
         </View>
@@ -122,7 +124,7 @@ export function DiscoveryScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Tìm theo gợi ý, khu vực..."
+              placeholder={t('discovery.placeholder')}
               placeholderTextColor={palette.subtle}
               style={styles.searchInput}
               autoFocus
@@ -132,13 +134,9 @@ export function DiscoveryScreen() {
 
         {sortedPins.length === 0 ? (
           <EmptyHuntState
-            title="Khu vực này còn yên ắng"
-            body={
-              pins.length === 0
-                ? 'Chưa có Gem nào trong bán kính 5km. Hãy là người đầu tiên để lại dấu vết tại đây!'
-                : 'Không có Gem nào khớp từ khóa tìm kiếm.'
-            }
-            primaryLabel={pins.length === 0 ? 'Thả Gem đầu tiên' : 'Xóa tìm kiếm'}
+            title={t('empty.quiet')}
+            body={pins.length === 0 ? t('empty.noGems') : t('empty.noSearch')}
+            primaryLabel={pins.length === 0 ? t('empty.first') : t('empty.clearSearch')}
             onPrimary={() => {
               if (pins.length === 0) {
                 router.push('/hunt/drop');
@@ -146,7 +144,7 @@ export function DiscoveryScreen() {
                 setQuery('');
               }
             }}
-            secondaryLabel="Tải lại"
+            secondaryLabel={t('discovery.refresh')}
             onSecondary={handleRefresh}
           />
         ) : (
@@ -170,21 +168,23 @@ export function DiscoveryScreen() {
                 />
                 <View style={styles.heroBadge}>
                   <Ionicons name="flame" size={12} color={palette.pink} />
-                  <Text style={styles.heroBadgeText}>HOT ZONE GẦN NHẤT</Text>
+                  <Text style={styles.heroBadgeText}>{t('discovery.closest')}</Text>
                 </View>
                 <Text style={styles.heroTitle}>{featuredZone.name}</Text>
                 <Text style={styles.heroSub}>
-                  {featuredZone.pins.length} Gem đang sống · cách{' '}
-                  {formatDistance(featuredZone.distanceM)}
+                  {t('map.activeCount', {
+                    count: featuredZone.pins.length,
+                    distance: formatDistance(featuredZone.distanceM),
+                  })}
                 </Text>
               </Pressable>
             )}
 
             {/* Hot Zone gần bạn */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Hot Zone gần bạn</Text>
+              <Text style={styles.sectionTitle}>{t('discovery.zones')}</Text>
               <Pressable onPress={() => router.push('/(drawer)/(tabs)')}>
-                <Text style={styles.sectionLink}>Xem bản đồ</Text>
+                <Text style={styles.sectionLink}>{t('common.viewMap')}</Text>
               </Pressable>
             </View>
 
@@ -211,7 +211,7 @@ export function DiscoveryScreen() {
                     {zone.name}
                   </Text>
                   <Text style={styles.zoneCardMeta}>
-                    {formatDistance(zone.distanceM)} · {zone.pins.length} Gem
+                    {formatDistance(zone.distanceM)} · {t('map.count', { count: zone.pins.length })}
                   </Text>
                 </Pressable>
               ))}
@@ -219,8 +219,8 @@ export function DiscoveryScreen() {
 
             {/* Gem quanh đây */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Gem quanh đây</Text>
-              <Text style={styles.sectionCount}>Trong 5km</Text>
+              <Text style={styles.sectionTitle}>{t('discovery.nearby')}</Text>
+              <Text style={styles.sectionCount}>{t('discovery.within')}</Text>
             </View>
 
             <View style={styles.gemList}>
@@ -246,16 +246,16 @@ export function DiscoveryScreen() {
                     <View style={styles.gemBody}>
                       <View style={styles.gemTopRow}>
                         <Text numberOfLines={1} style={styles.gemTitle}>
-                          {pin.hint || 'Lời nhắn bí ẩn'}
+                          {pin.hint || t('common.unknownMessage')}
                         </Text>
                         {pin.seeded && (
                           <View style={styles.seedTag}>
-                            <Text style={styles.seedTagText}>Seed</Text>
+                            <Text style={styles.seedTagText}>{t('discovery.seed')}</Text>
                           </View>
                         )}
                       </View>
                       <Text style={styles.gemSub}>
-                        {meta.label} · {formatRemainingTime(pin.expires_at)}
+                        {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
                       </Text>
                     </View>
 
@@ -264,7 +264,11 @@ export function DiscoveryScreen() {
                         {formatDistance(pin.distance_m)}
                       </Text>
                       <Text style={styles.gemStatus}>
-                        {unlocked ? 'Đã mở' : inRange ? 'Mở ngay' : 'Đang khóa'}
+                        {unlocked
+                          ? t('common.unlocked')
+                          : inRange
+                            ? t('common.open')
+                            : t('common.locked')}
                       </Text>
                     </View>
                   </Pressable>
