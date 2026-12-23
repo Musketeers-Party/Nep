@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppAlertProvider } from '~/components/AppAlert';
+
 import { SplashHero } from './IntroScreen';
 import { OnboardingProvider, useOnboarding } from './Onboarding';
 import { Action, palette } from './UI';
@@ -40,9 +42,11 @@ export function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <OnboardingProvider>
-          <RootStack />
-        </OnboardingProvider>
+        <AppAlertProvider>
+          <OnboardingProvider>
+            <RootStack />
+          </OnboardingProvider>
+        </AppAlertProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

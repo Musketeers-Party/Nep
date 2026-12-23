@@ -1,17 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { usersApi } from '~/services';
 import { supabase } from '~/utils/supabase';
 
 import { Action, BackButton, errorMessage, Field, Page, typography } from './UI';
 
-function notifyTaken() {
-  Alert.alert('Username đã được sử dụng', 'Vui lòng chọn username khác.');
-}
-
 export function EmailScreen() {
+  const showAlert = useAppAlert();
   const router = useRouter();
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
@@ -19,18 +17,19 @@ export function EmailScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
 
+  function notifyTaken() {
+    showAlert('usernameTaken', 'chooseUsername');
+  }
+
   async function submit() {
     const address = email.trim().toLowerCase();
     const name = username.trim().toLowerCase();
     if (!address || password.length < 6) {
-      Alert.alert('Thiếu thông tin', 'Nhập email và mật khẩu tối thiểu 6 ký tự.');
+      showAlert('missingInfo', 'emailAndPassword');
       return;
     }
     if (!isLogin && !/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(name)) {
-      Alert.alert(
-        'Username không hợp lệ',
-        'Nhập 3–32 ký tự: chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang. Bắt đầu bằng chữ hoặc số.'
-      );
+      showAlert('invalidUsername', 'nameRules');
       return;
     }
     setBusy(true);
@@ -50,10 +49,7 @@ export function EmailScreen() {
         options: { data: { username: name } },
       });
       if (error?.code === 'over_email_send_rate_limit') {
-        Alert.alert(
-          'Đã đạt giới hạn gửi email xác nhận',
-          'Nếu đã nhận email xác nhận trước đó, hãy dùng liên kết trong email đó. Nếu chưa nhận, vui lòng chờ rồi thử lại.'
-        );
+        showAlert('emailLimit', 'emailLimit');
         return;
       }
       if (
@@ -66,17 +62,14 @@ export function EmailScreen() {
       if (error) throw error;
       if (!data.session) {
         if (data.user?.identities?.length === 0) {
-          Alert.alert(
-            'Không thể gửi email xác nhận mới',
-            'Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.'
-          );
+          showAlert('confirmationFailed', 'existingAccount');
         } else {
-          Alert.alert('Kiểm tra email', 'Vui lòng xác nhận email trước khi đăng nhập.');
+          showAlert('checkEmail', 'confirmEmail', { variant: 'email' });
           setIsLogin(true);
         }
       }
     } catch (error) {
-      Alert.alert(isLogin ? 'Đăng nhập thất bại' : 'Đăng ký thất bại', errorMessage(error));
+      showAlert(isLogin ? 'loginFailed' : 'registrationFailed', errorMessage(error));
     } finally {
       setBusy(false);
     }

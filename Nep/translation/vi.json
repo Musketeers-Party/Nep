@@ -1,0 +1,57 @@
+{
+  "alerts": {
+    "actions": {
+      "close": "Đóng",
+      "allowLocation": "Cấp quyền",
+      "openSettings": "Mở Cài đặt"
+    },
+    "titles": {
+      "missingInfo": "Thiếu thông tin",
+      "usernameTaken": "Tên người dùng đã được sử dụng",
+      "invalidUsername": "Tên người dùng không hợp lệ",
+      "emailLimit": "Đã đạt giới hạn gửi email xác nhận",
+      "confirmationFailed": "Không thể gửi lại email xác nhận",
+      "checkEmail": "Kiểm tra email",
+      "loginFailed": "Đăng nhập thất bại",
+      "googleFailed": "Không thể đăng nhập bằng Google",
+      "registrationFailed": "Đăng ký thất bại",
+      "invalidPhone": "Số điện thoại không hợp lệ",
+      "invalidCode": "Mã không hợp lệ",
+      "verificationFailed": "Không xác nhận được mã",
+      "smsFailed": "Không gửi được SMS",
+      "backFailed": "Không thể quay lại",
+      "invalidNickname": "Biệt danh không hợp lệ",
+      "nicknameTaken": "Biệt danh đã được sử dụng",
+      "nicknameFailed": "Không lưu được biệt danh",
+      "progressFailed": "Không thể lưu tiến độ",
+      "resetFailed": "Không thể mở lại phần giới thiệu",
+      "locationFailed": "Không thể yêu cầu quyền vị trí",
+      "locationRequired": "Cần quyền vị trí để khám phá",
+      "ratingFailed": "Không thể gửi đánh giá",
+      "reportFailed": "Không thể gửi báo cáo",
+      "reportSent": "Đã gửi báo cáo"
+    },
+    "messages": {
+      "emailAndPassword": "Nhập email và mật khẩu có ít nhất 6 ký tự.",
+      "chooseUsername": "Vui lòng chọn tên người dùng khác.",
+      "chooseNickname": "Vui lòng chọn biệt danh khác.",
+      "nameRules": "Nhập 3–32 ký tự gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang. Bắt đầu bằng chữ hoặc số.",
+      "emailLimit": "Nếu đã nhận email xác nhận, hãy dùng liên kết trong email đó. Nếu chưa nhận, vui lòng chờ rồi thử lại.",
+      "existingAccount": "Nếu bạn đã có tài khoản, hãy đăng nhập hoặc đặt lại mật khẩu.",
+      "confirmEmail": "Vui lòng xác nhận email trước khi đăng nhập.",
+      "countryCode": "Nhập cả mã quốc gia, ví dụ +84901234567.",
+      "smsDigits": "Nhập 6 chữ số trong tin nhắn SMS.",
+      "profileMissing": "Không tải được hồ sơ sau khi lưu biệt danh. Vui lòng thử lại.",
+      "locationRequired": "Nép cần quyền vị trí khi bạn dùng ứng dụng để Radar dẫn đường và mở khóa Gem gần bạn.",
+      "reportThanks": "Cảm ơn bạn đã giúp Nép giữ cộng đồng an toàn.",
+      "androidBuild": "Để đăng nhập bằng Google, hãy dùng ứng dụng Nép trên Android. Expo Go không hỗ trợ tính năng này.",
+      "invalidCredentials": "Kiểm tra lại email và mật khẩu rồi thử lại.",
+      "expiredCode": "Mã không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu mã mới.",
+      "weakPassword": "Chọn mật khẩu mạnh hơn rồi thử lại.",
+      "sessionExpired": "Vui lòng đăng nhập lại để tiếp tục.",
+      "network": "Kiểm tra kết nối mạng rồi thử lại.",
+      "rateLimited": "Bạn đã thử quá nhiều lần. Vui lòng chờ rồi thử lại.",
+      "retry": "Vui lòng thử lại sau ít phút."
+    }
+  }
+}

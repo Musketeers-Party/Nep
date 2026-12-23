@@ -1,4 +1,59 @@
 {
+  "alerts": {
+    "actions": {
+      "close": "Fermer",
+      "allowLocation": "Autoriser l’accès",
+      "openSettings": "Ouvrir les paramètres"
+    },
+    "titles": {
+      "missingInfo": "Informations manquantes",
+      "usernameTaken": "Nom d’utilisateur déjà pris",
+      "invalidUsername": "Nom d’utilisateur invalide",
+      "emailLimit": "Limite d’envoi des e-mails de confirmation atteinte",
+      "confirmationFailed": "Impossible de renvoyer l’e-mail de confirmation",
+      "checkEmail": "Consultez votre messagerie",
+      "loginFailed": "Connexion impossible",
+      "googleFailed": "Connexion avec Google impossible",
+      "registrationFailed": "Impossible de créer votre compte",
+      "invalidPhone": "Numéro de téléphone invalide",
+      "invalidCode": "Code invalide",
+      "verificationFailed": "Impossible de vérifier le code",
+      "smsFailed": "Impossible d’envoyer le SMS",
+      "backFailed": "Impossible de revenir en arrière",
+      "invalidNickname": "Pseudo invalide",
+      "nicknameTaken": "Pseudo déjà pris",
+      "nicknameFailed": "Impossible d’enregistrer votre pseudo",
+      "progressFailed": "Impossible d’enregistrer votre progression",
+      "resetFailed": "Impossible de relancer la présentation",
+      "locationFailed": "Impossible de demander l’accès à votre position",
+      "locationRequired": "Accès à votre position nécessaire",
+      "ratingFailed": "Impossible d’envoyer votre avis",
+      "reportFailed": "Impossible d’envoyer le signalement",
+      "reportSent": "Signalement envoyé"
+    },
+    "messages": {
+      "emailAndPassword": "Saisissez votre adresse e-mail et un mot de passe d’au moins 6 caractères.",
+      "chooseUsername": "Choisissez un autre nom d’utilisateur.",
+      "chooseNickname": "Choisissez un autre pseudo.",
+      "nameRules": "Utilisez 3 à 32 caractères : lettres sans accent, chiffres, points, tirets bas ou traits d’union. Commencez par une lettre ou un chiffre.",
+      "emailLimit": "Si vous avez déjà reçu un e-mail de confirmation, utilisez le lien qu’il contient. Sinon, patientez avant de réessayer.",
+      "existingAccount": "Si vous avez déjà un compte, connectez-vous ou réinitialisez votre mot de passe.",
+      "confirmEmail": "Confirmez votre adresse e-mail avant de vous connecter.",
+      "countryCode": "Ajoutez l’indicatif du pays, par exemple +84901234567.",
+      "smsDigits": "Saisissez les 6 chiffres reçus par SMS.",
+      "profileMissing": "Impossible de charger votre profil après l’enregistrement du pseudo. Réessayez.",
+      "locationRequired": "Nép utilise votre position pendant que vous utilisez l’application pour que le Radar puisse vous guider vers les Gems à proximité et les déverrouiller.",
+      "reportThanks": "Merci de contribuer à la sécurité de la communauté Nép.",
+      "androidBuild": "La connexion avec Google nécessite l’application Android de Nép. Elle est indisponible dans Expo Go.",
+      "invalidCredentials": "Vérifiez votre adresse e-mail et votre mot de passe, puis réessayez.",
+      "expiredCode": "Ce code est invalide ou a expiré. Demandez-en un nouveau.",
+      "weakPassword": "Choisissez un mot de passe plus sûr et réessayez.",
+      "sessionExpired": "Reconnectez-vous pour continuer.",
+      "network": "Vérifiez votre connexion Internet et réessayez.",
+      "rateLimited": "Trop de tentatives. Patientez avant de réessayer.",
+      "retry": "Veuillez réessayer dans un instant."
+    }
+  },
   "button": {
     "french": "Changer la langue en français",
     "english": "Changer la langue en anglais"

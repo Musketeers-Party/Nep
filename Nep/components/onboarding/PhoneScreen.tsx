@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { supabase } from '~/utils/supabase';
 
 import { Action, BackButton, errorMessage, Field, Page, typography } from './UI';
 
 export function PhoneScreen() {
+  const showAlert = useAppAlert();
   const router = useRouter();
   const [phone, setPhone] = useState('+84');
   const [sentTo, setSentTo] = useState('');
@@ -16,11 +18,11 @@ export function PhoneScreen() {
   async function submit() {
     const number = phone.replace(/[\s()-]/g, '');
     if (!sentTo && !/^\+[1-9]\d{6,14}$/.test(number)) {
-      Alert.alert('Số điện thoại không hợp lệ', 'Nhập cả mã quốc gia, ví dụ +84901234567.');
+      showAlert('invalidPhone', 'countryCode');
       return;
     }
     if (sentTo && !/^\d{6}$/.test(otp)) {
-      Alert.alert('Mã không hợp lệ', 'Nhập 6 chữ số trong tin nhắn SMS.');
+      showAlert('invalidCode', 'smsDigits');
       return;
     }
     setBusy(true);
@@ -34,7 +36,7 @@ export function PhoneScreen() {
         setSentTo(number);
       }
     } catch (error) {
-      Alert.alert(sentTo ? 'Không xác nhận được mã' : 'Không gửi được SMS', errorMessage(error));
+      showAlert(sentTo ? 'verificationFailed' : 'smsFailed', errorMessage(error));
     } finally {
       setBusy(false);
     }

@@ -4,9 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useAppDispatch } from '~/store/store';
 import { changeUsername } from '~/store/users';
 import { ApiError } from '~/utils/api';
@@ -61,6 +62,7 @@ function CrownIcon() {
 }
 
 export function NicknameScreen() {
+  const showAlert = useAppAlert();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { finishNickname } = useOnboarding();
@@ -77,7 +79,7 @@ export function NicknameScreen() {
     try {
       await supabase.auth.signOut({ scope: 'local' });
     } catch (error) {
-      Alert.alert('Không thể quay lại', errorMessage(error));
+      showAlert('backFailed', errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -92,25 +94,22 @@ export function NicknameScreen() {
   async function submit() {
     const value = nickname.trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(value)) {
-      Alert.alert(
-        'Biệt danh không hợp lệ',
-        'Nhập 3–32 ký tự: chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.'
-      );
+      showAlert('invalidNickname', 'nameRules');
       return;
     }
     setBusy(true);
     try {
       const profile = await dispatch(changeUsername(value));
-      if (!profile) throw new Error('Không nhận được hồ sơ sau khi lưu biệt danh.');
+      if (!profile) return showAlert('nicknameFailed', 'profileMissing');
       await AsyncStorage.setItem(`onboarding.aura.${profile.id}`, selectedColor.value).catch(
         () => {}
       );
       finishNickname();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'USERNAME_TAKEN') {
-        Alert.alert('Biệt danh đã được sử dụng', 'Vui lòng chọn biệt danh khác.');
+        showAlert('nicknameTaken', 'chooseNickname');
       } else {
-        Alert.alert('Không lưu được biệt danh', errorMessage(error));
+        showAlert('nicknameFailed', errorMessage(error));
       }
     } finally {
       setBusy(false);

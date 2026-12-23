@@ -190,7 +190,28 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Có lỗi xảy ra. Vui lòng thử lại.';
+  if (!error || typeof error !== 'object') return 'retry';
+  if ('status' in error && error.status === 429) return 'rateLimited';
+  if ('name' in error && error.name === 'AuthRetryableFetchError') return 'network';
+  switch ('code' in error ? error.code : undefined) {
+    case 'NETWORK_ERROR':
+      return 'network';
+    case 'UNAUTHORIZED':
+      return 'sessionExpired';
+    case 'invalid_credentials':
+      return 'invalidCredentials';
+    case 'email_not_confirmed':
+      return 'confirmEmail';
+    case 'otp_expired':
+      return 'expiredCode';
+    case 'weak_password':
+      return 'weakPassword';
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'existingAccount';
+    default:
+      return 'retry';
+  }
 }
 
 const styles = StyleSheet.create({

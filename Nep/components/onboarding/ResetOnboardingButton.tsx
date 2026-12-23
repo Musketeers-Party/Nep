@@ -1,11 +1,13 @@
 // Contribution record: ../../../AI_ASSISTANCE.md.
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useOnboarding } from './Onboarding';
 import { Action, errorMessage } from './UI';
 
 export function ResetOnboardingButton() {
+  const showAlert = useAppAlert();
   const { resetOnboarding } = useOnboarding();
   const [busy, setBusy] = useState(false);
 
@@ -18,7 +20,7 @@ export function ResetOnboardingButton() {
           setBusy(true);
           void resetOnboarding()
             .catch((error) => {
-              Alert.alert('Không thể đặt lại onboarding', errorMessage(error));
+              showAlert('resetFailed', errorMessage(error));
             })
             .finally(() => {
               setBusy(false);

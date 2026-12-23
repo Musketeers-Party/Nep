@@ -2,9 +2,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useOnboarding } from './Onboarding';
 import { Action, AmbientGlow, errorMessage, Page, palette, typography } from './UI';
 
@@ -33,6 +34,7 @@ const points = [
 ] as const;
 
 export function LocationScreen() {
+  const showAlert = useAppAlert();
   const { requestLocation, canAskLocation } = useOnboarding();
   const [busy, setBusy] = useState(false);
 
@@ -42,21 +44,17 @@ export function LocationScreen() {
       if (canAskLocation) await requestLocation();
       else await Linking.openSettings();
     } catch (error) {
-      Alert.alert('Không thể mở quyền vị trí', errorMessage(error));
+      showAlert('locationFailed', errorMessage(error));
     } finally {
       setBusy(false);
     }
   }
 
   function remindLater() {
-    Alert.alert(
-      'Cần quyền vị trí để khám phá',
-      'Nép cần quyền vị trí khi dùng app để Radar dẫn đường và mở khóa Gem quanh bạn.',
-      [
-        { text: 'Đóng', style: 'cancel' },
-        { text: canAskLocation ? 'Cấp quyền' : 'Mở Cài đặt', onPress: () => void allow() },
-      ]
-    );
+    showAlert('locationRequired', 'locationRequired', {
+      variant: 'location',
+      action: { title: canAskLocation ? 'allowLocation' : 'openSettings', onPress: allow },
+    });
   }
 
   return (

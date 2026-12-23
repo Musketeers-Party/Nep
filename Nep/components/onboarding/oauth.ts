@@ -1,4 +1,3 @@
-import { isRunningInExpoGo } from 'expo';
 import * as WebBrowser from 'expo-web-browser';
 
 import { supabase } from '~/utils/supabase';
@@ -27,9 +26,6 @@ export async function exchangeOAuthCallback(url: string | null) {
 }
 
 export async function signInWithGoogle() {
-  if (isRunningInExpoGo()) {
-    throw new Error('Đăng nhập Google cần bản build Android của Nép. Không thể dùng Expo Go.');
-  }
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo, skipBrowserRedirect: true },

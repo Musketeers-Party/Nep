@@ -3,7 +3,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   Pressable,
@@ -14,7 +13,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Action, AmbientGlow, palette } from '~/components/onboarding/UI';
+import { useAppAlert } from '~/components/AppAlert';
+import { Action, AmbientGlow, errorMessage, palette } from '~/components/onboarding/UI';
 import { gemsApi } from '~/services';
 import { rateGem, reportGem } from '~/store/gems';
 import { useAppDispatch, useAppSelector } from '~/store/store';
@@ -33,6 +33,7 @@ const REPORT_REASONS: { reason: ReportInput['reason']; label: string; desc: stri
 ];
 
 export function UnlockedGemScreen() {
+  const showAlert = useAppAlert();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { id } = useLocalSearchParams<{ id: UUID }>();
@@ -101,10 +102,7 @@ export function UnlockedGemScreen() {
       await dispatch(rateGem(detail.id, { choice }));
       trackVoteRecorded(choice);
     } catch (err) {
-      Alert.alert(
-        'Không thể gửi đánh giá',
-        err instanceof Error ? err.message : 'Vui lòng thử lại.'
-      );
+      showAlert('ratingFailed', errorMessage(err));
     } finally {
       setVoting(false);
     }
@@ -123,12 +121,9 @@ export function UnlockedGemScreen() {
       await dispatch(reportGem(detail.id, { reason }));
       trackReportRecorded();
       setShowReport(false);
-      Alert.alert('Đã gửi báo cáo', 'Cảm ơn bạn đã giúp Nép giữ cộng đồng an toàn.');
+      showAlert('reportSent', 'reportThanks', { variant: 'success' });
     } catch (err) {
-      Alert.alert(
-        'Không thể gửi báo cáo',
-        err instanceof Error ? err.message : 'Vui lòng thử lại.'
-      );
+      showAlert('reportFailed', errorMessage(err));
     } finally {
       setReporting(false);
     }

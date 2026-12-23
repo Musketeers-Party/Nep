@@ -1,10 +1,12 @@
 // Contribution record: ../../../AI_ASSISTANCE.md.
+import { isRunningInExpoGo } from 'expo';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { supabase } from '~/utils/supabase';
 
 import { signInWithGoogle } from './oauth';
@@ -69,10 +71,15 @@ function WelcomeMapBackdrop() {
 }
 
 export function WelcomeScreen() {
+  const showAlert = useAppAlert();
   const router = useRouter();
   const [pending, setPending] = useState<'google' | 'guest'>();
 
   async function signIn(method: 'google' | 'guest') {
+    if (method === 'google' && isRunningInExpoGo()) {
+      showAlert('googleFailed', 'androidBuild');
+      return;
+    }
     setPending(method);
     try {
       if (method === 'google') {
@@ -82,7 +89,7 @@ export function WelcomeScreen() {
         if (error) throw error;
       }
     } catch (error) {
-      Alert.alert('Không thể đăng nhập', errorMessage(error));
+      showAlert(method === 'google' ? 'googleFailed' : 'loginFailed', errorMessage(error));
     } finally {
       setPending(undefined);
     }

@@ -2,9 +2,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Alert, Image, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppAlert } from '~/components/AppAlert';
 import { useOnboarding } from './Onboarding';
 import { Action, AmbientGlow, errorMessage, Page, palette, typography } from './UI';
 
@@ -82,6 +83,7 @@ export function SplashHero({
 }
 
 export function IntroScreen() {
+  const showAlert = useAppAlert();
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const { finishIntro } = useOnboarding();
@@ -112,7 +114,7 @@ export function IntroScreen() {
     try {
       await finishIntro();
     } catch (error) {
-      Alert.alert('Không thể lưu tiến độ', errorMessage(error));
+      showAlert('progressFailed', errorMessage(error));
     } finally {
       setSaving(false);
     }

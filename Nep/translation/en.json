@@ -1,4 +1,59 @@
 {
+  "alerts": {
+    "actions": {
+      "close": "Close",
+      "allowLocation": "Allow access",
+      "openSettings": "Open settings"
+    },
+    "titles": {
+      "missingInfo": "Missing information",
+      "usernameTaken": "Username taken",
+      "invalidUsername": "Invalid username",
+      "emailLimit": "Confirmation email limit reached",
+      "confirmationFailed": "Couldn’t send another confirmation email",
+      "checkEmail": "Check your email",
+      "loginFailed": "Couldn’t sign in",
+      "googleFailed": "Couldn’t sign in with Google",
+      "registrationFailed": "Couldn’t create your account",
+      "invalidPhone": "Invalid phone number",
+      "invalidCode": "Invalid code",
+      "verificationFailed": "Couldn’t verify the code",
+      "smsFailed": "Couldn’t send the text message",
+      "backFailed": "Couldn’t go back",
+      "invalidNickname": "Invalid nickname",
+      "nicknameTaken": "Nickname taken",
+      "nicknameFailed": "Couldn’t save your nickname",
+      "progressFailed": "Couldn’t save your progress",
+      "resetFailed": "Couldn’t restart the introduction",
+      "locationFailed": "Couldn’t request location access",
+      "locationRequired": "Location access needed",
+      "ratingFailed": "Couldn’t submit your rating",
+      "reportFailed": "Couldn’t submit your report",
+      "reportSent": "Report sent"
+    },
+    "messages": {
+      "emailAndPassword": "Enter your email and a password with at least 6 characters.",
+      "chooseUsername": "Choose a different username.",
+      "chooseNickname": "Choose a different nickname.",
+      "nameRules": "Use 3–32 characters: unaccented letters, numbers, periods, underscores or hyphens. Start with a letter or number.",
+      "emailLimit": "If you already received a confirmation email, use its link. Otherwise, wait a while and try again.",
+      "existingAccount": "If you already have an account, sign in or reset your password.",
+      "confirmEmail": "Confirm your email address before signing in.",
+      "countryCode": "Include the country code, for example +84901234567.",
+      "smsDigits": "Enter the 6 digits from the text message.",
+      "profileMissing": "We couldn’t load your profile after saving your nickname. Try again.",
+      "locationRequired": "Nép uses your location while you use the app so Radar can guide you to nearby Gems and unlock them.",
+      "reportThanks": "Thanks for helping keep the Nép community safe.",
+      "androidBuild": "Google sign-in requires the Nép Android app. It’s unavailable in Expo Go.",
+      "invalidCredentials": "Check your email address and password and try again.",
+      "expiredCode": "The code is invalid or has expired. Request a new one.",
+      "weakPassword": "Choose a stronger password and try again.",
+      "sessionExpired": "Sign in again to continue.",
+      "network": "Check your internet connection and try again.",
+      "rateLimited": "Too many attempts. Wait a while and try again.",
+      "retry": "Please try again in a moment."
+    }
+  },
   "button": {
     "french": "Switch language to French",
     "english": "Switch language to English"
