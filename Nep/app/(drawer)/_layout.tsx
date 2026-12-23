@@ -1,6 +1,8 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Drawer } from 'expo-router/drawer';
 
+import { palette } from '~/components/onboarding/UI';
+
 const DrawerLayout = () => {
   return (
     <Drawer>
@@ -20,6 +22,7 @@ const DrawerLayout = () => {
           headerShown: false,
           headerTitle: 'Nép',
           drawerLabel: 'Săn Gem',
+          sceneStyle: { backgroundColor: palette.bg },
           drawerIcon: ({ size, color }) => (
             <MaterialIcons name="explore" size={size} color={color} />
           ),

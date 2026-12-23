@@ -96,7 +96,7 @@ export function buildMapPayload({
   };
 }
 
-export function buildLeafletHtml(initial: MapBridgePayload): string {
+export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomInset = 0): string {
   const initialJson = JSON.stringify(initial).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
 <html>
@@ -121,6 +121,7 @@ export function buildLeafletHtml(initial: MapBridgePayload): string {
       filter: invert(100%) hue-rotate(195deg) brightness(86%) contrast(94%) saturate(70%);
     }
     .leaflet-control-attribution {
+      margin-bottom: var(--attribution-bottom, ${attributionBottomInset}px) !important;
       background: rgba(12, 8, 24, 0.72) !important;
       color: #74688c !important;
       font-size: 9px !important;

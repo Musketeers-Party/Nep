@@ -12,8 +12,9 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BOTTOM_TAB_BAR_HEIGHT, MAP_BOTTOM_TAB_BAR_GAP } from '~/components/bottomTabBarMetrics';
 import { Action, palette } from '~/components/onboarding/UI';
 import { loadNearby } from '~/store/gems';
 import { loadPolicy } from '~/store/policy';
@@ -47,6 +48,8 @@ const FILTERS: { key: FilterChip; label: string; icon?: keyof typeof Ionicons.gl
 export function MapScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { bottom } = useSafeAreaInsets();
+  const tabBarClearance = bottom + MAP_BOTTOM_TAB_BAR_GAP + BOTTOM_TAB_BAR_HEIGHT;
   const {
     fix,
     status: locStatus,
@@ -174,6 +177,7 @@ export function MapScreen() {
   return (
     <View style={styles.root}>
       <NeonMapCanvas
+        attributionBottomInset={bottom}
         userLocation={userCoord}
         viewCenter={effectiveCenter}
         pins={filteredPins}
@@ -272,7 +276,9 @@ export function MapScreen() {
       </SafeAreaView>
 
       {/* Right Floating Map Controls */}
-      <View pointerEvents="box-none" style={styles.mapControls}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.mapControls, { bottom: tabBarClearance + 110 }]}>
         <Pressable
           onPress={() => setZoomMeters((z) => Math.max(400, z * 0.7))}
           style={styles.controlBtn}
@@ -294,7 +300,7 @@ export function MapScreen() {
       </View>
 
       {/* Bottom Floating Card: Nearest Hot Zone or Empty/Loading */}
-      <View pointerEvents="box-none" style={styles.bottomDock}>
+      <View pointerEvents="box-none" style={[styles.bottomDock, { bottom: tabBarClearance + 16 }]}>
         {loadingNearby ? (
           <View style={styles.loadingBanner}>
             <ActivityIndicator color={palette.pink} />
@@ -602,7 +608,6 @@ const styles = StyleSheet.create({
   mapControls: {
     position: 'absolute',
     right: 16,
-    bottom: 110,
     gap: 8,
   },
   controlBtn: {
@@ -622,7 +627,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 16,
   },
   loadingBanner: {
     flexDirection: 'row',

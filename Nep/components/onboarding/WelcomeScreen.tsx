@@ -115,15 +115,8 @@ export function WelcomeScreen() {
 
       <View style={styles.actions}>
         <Action
-          title="Tiếp tục bằng số điện thoại"
-          icon="call-outline"
-          disabled={pending !== undefined}
-          onPress={() => router.push('/(onboarding)/phone')}
-        />
-        <Action
           title="Tiếp tục với Google"
           icon="logo-google"
-          kind="secondary"
           disabled={pending === 'guest'}
           busy={pending === 'google'}
           onPress={() => signIn('google')}

@@ -2,11 +2,19 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import {
+  BOTTOM_TAB_BAR_GAP,
+  BOTTOM_TAB_BAR_HEIGHT,
+  MAP_BOTTOM_TAB_BAR_GAP,
+} from '~/components/bottomTabBarMetrics';
 import { palette } from '~/components/onboarding/UI';
 
 export default function TabLayout() {
   const router = useRouter();
+  const { bottom } = useSafeAreaInsets();
+  const tabBarStyle = [styles.tabBar, { marginBottom: bottom + BOTTOM_TAB_BAR_GAP }];
 
   return (
     <Tabs
@@ -14,13 +22,18 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: palette.pinkText,
         tabBarInactiveTintColor: palette.subtle,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle,
         tabBarLabelStyle: styles.tabLabel,
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Bản đồ',
+          tabBarStyle: [
+            styles.tabBar,
+            styles.floatingTabBar,
+            { marginBottom: bottom + MAP_BOTTOM_TAB_BAR_GAP },
+          ],
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'map' : 'map-outline'} size={21} color={color} />
           ),
@@ -83,11 +96,19 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   tabBar: {
     backgroundColor: '#110b20',
-    borderTopColor: palette.border,
-    borderTopWidth: 1,
-    height: 66,
+    borderColor: palette.border,
+    borderWidth: 1,
+    borderRadius: 26,
+    height: BOTTOM_TAB_BAR_HEIGHT,
+    marginHorizontal: 12,
     paddingBottom: 8,
     paddingTop: 6,
+  },
+  floatingTabBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
   tabLabel: {
     fontSize: 11,

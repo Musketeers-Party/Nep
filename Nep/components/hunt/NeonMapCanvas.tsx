@@ -23,6 +23,7 @@ export interface NeonMapCanvasProps {
   metersPerScreenWidth?: number;
   showRouteLine?: boolean;
   height?: number;
+  attributionBottomInset?: number;
 }
 
 export function NeonMapCanvas({
@@ -41,6 +42,7 @@ export function NeonMapCanvas({
   metersPerScreenWidth = 1_800,
   showRouteLine = false,
   height,
+  attributionBottomInset = 0,
 }: NeonMapCanvasProps) {
   const webViewRef = useRef<WebView | null>(null);
   const lastCenterRef = useRef(viewCenter);
@@ -73,7 +75,13 @@ export function NeonMapCanvas({
 
   // Keep initial HTML stable so WebView never reloads when pins or GPS update.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const initialHtml = useMemo(() => buildLeafletHtml(payload), []);
+  const initialHtml = useMemo(() => buildLeafletHtml(payload, attributionBottomInset), []);
+
+  useEffect(() => {
+    webViewRef.current?.injectJavaScript(
+      `document.documentElement.style.setProperty('--attribution-bottom', '${attributionBottomInset}px'); true;`
+    );
+  }, [attributionBottomInset]);
 
   useEffect(() => {
     lastCenterRef.current = viewCenter;

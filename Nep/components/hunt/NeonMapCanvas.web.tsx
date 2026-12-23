@@ -21,6 +21,7 @@ export interface NeonMapCanvasProps {
   metersPerScreenWidth?: number;
   showRouteLine?: boolean;
   height?: number;
+  attributionBottomInset?: number;
 }
 
 export function NeonMapCanvas({
