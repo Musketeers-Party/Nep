@@ -1,0 +1,13 @@
+% Biên dịch: latexmk -xelatex -outdir=build -jobname=Musketeers-Party_report main.tex
+\input{include_xelatex}
+\newcommand{\thieu}[1]{\textcolor{red!60!black}{\textbf{Cần bổ sung:} #1}}
+\newcommand{\minhhoa}[2]{%
+  \IfFileExists{img/#1}{\includegraphics[width=.8\linewidth,height=70mm,keepaspectratio]{img/#1}}{%
+    \fbox{\parbox[c][17mm][c]{.8\linewidth}{\centering\small\thieu{#2}}}}}
+
+\begin{document}
+\onehalfspacing
+\input{header}
+\clearpage
+\input{report}
+\end{document}
