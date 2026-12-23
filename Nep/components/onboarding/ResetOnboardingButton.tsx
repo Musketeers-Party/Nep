@@ -1,4 +1,4 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { useOnboarding } from './Onboarding';
 import { Action, errorMessage } from './UI';
 
 export function ResetOnboardingButton() {
+  const { t } = useTranslation();
   const showAlert = useAppAlert();
   const { resetOnboarding } = useOnboarding();
   const [busy, setBusy] = useState(false);
@@ -14,7 +15,7 @@ export function ResetOnboardingButton() {
   return (
     <View style={styles.wrap}>
       <Action
-        title="Xóa phiên và xem lại giới thiệu"
+        title={t('profile.reset')}
         busy={busy}
         onPress={() => {
           setBusy(true);

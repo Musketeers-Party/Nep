@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -9,6 +10,7 @@ import { supabase } from '~/utils/supabase';
 import { Action, BackButton, errorMessage, Field, Page, typography } from './UI';
 
 export function EmailScreen() {
+  const { t } = useTranslation();
   const showAlert = useAppAlert();
   const router = useRouter();
   const [isLogin, setIsLogin] = useState(true);
@@ -84,9 +86,13 @@ export function EmailScreen() {
       }
       footer={
         <>
-          <Action title={isLogin ? 'Đăng nhập' : 'Đăng ký'} busy={busy} onPress={submit} />
           <Action
-            title={isLogin ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
+            title={isLogin ? t('auth.login') : t('auth.signup')}
+            busy={busy}
+            onPress={submit}
+          />
+          <Action
+            title={isLogin ? t('auth.newAccount') : t('auth.hasAccount')}
             kind="link"
             disabled={busy}
             onPress={() => setIsLogin(!isLogin)}
@@ -94,11 +100,11 @@ export function EmailScreen() {
         </>
       }>
       <Text accessibilityRole="header" style={typography.title}>
-        {isLogin ? 'Đăng nhập bằng email' : 'Tạo tài khoản Nép'}
+        {isLogin ? t('auth.emailLogin') : t('auth.create')}
       </Text>
       {!isLogin && (
         <Field
-          label="Username"
+          label={t('auth.username')}
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
@@ -108,7 +114,7 @@ export function EmailScreen() {
         />
       )}
       <Field
-        label="Email"
+        label={t('auth.email')}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -117,7 +123,7 @@ export function EmailScreen() {
         editable={!busy}
       />
       <Field
-        label="Mật khẩu"
+        label={t('auth.password')}
         value={password}
         onChangeText={setPassword}
         secureTextEntry

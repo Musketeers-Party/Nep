@@ -1,4 +1,3 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as Location from 'expo-location';

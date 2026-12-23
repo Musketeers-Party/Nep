@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Linking from 'expo-linking';
@@ -12,7 +13,7 @@ import { useAppSelector } from '~/store/store';
 import type { Pin } from '~/types/gems';
 import {
   bearingDegrees,
-  compassDirectionVi,
+  compassDirection,
   DEFAULT_POLICY,
   formatDistance,
   haversineMeters,
@@ -27,6 +28,7 @@ const RADAR_SIZE = 288;
 const RADAR_CENTER = RADAR_SIZE / 2;
 
 export function RadarScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { targetId } = useLocalSearchParams<{ targetId?: string }>();
   const {
@@ -129,11 +131,19 @@ export function RadarScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.headerBtn} hitSlop={8}>
+        <Pressable
+          accessibilityLabel={t('common.back')}
+          onPress={() => router.back()}
+          style={styles.headerBtn}
+          hitSlop={8}>
           <Ionicons name="chevron-back" size={20} color={palette.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Radar cận cảnh</Text>
-        <Pressable onPress={refresh} style={styles.headerBtn} hitSlop={8}>
+        <Text style={styles.headerTitle}>{t('radar.title')}</Text>
+        <Pressable
+          accessibilityLabel={t('radar.rescan')}
+          onPress={refresh}
+          style={styles.headerBtn}
+          hitSlop={8}>
           <Ionicons name="refresh-outline" size={18} color={palette.text} />
         </Pressable>
       </View>
@@ -141,11 +151,11 @@ export function RadarScreen() {
       {radarPins.length === 0 && !activePin ? (
         <View style={styles.emptyWrap}>
           <EmptyHuntState
-            title="Khu vực này còn yên ắng"
-            body="Chưa có Gem nào trong bán kính 100m. Hãy quay lại bản đồ để tìm Hot Zone gần nhất."
-            primaryLabel="Về bản đồ"
+            title={t('empty.quiet')}
+            body={t('empty.radar')}
+            primaryLabel={t('common.map')}
             onPrimary={() => router.back()}
-            secondaryLabel="Quét lại GPS"
+            secondaryLabel={t('radar.rescan')}
             onSecondary={refresh}
           />
         </View>
@@ -156,14 +166,14 @@ export function RadarScreen() {
             <Pressable onPress={() => handleOpenTarget(activePin)} style={styles.nearestCard}>
               <View style={styles.nearestInfo}>
                 <Text style={styles.nearestEyebrow}>
-                  {selectedId ? 'GEM ĐANG THEO DÕI' : 'GEM GẦN NHẤT'}
+                  {selectedId ? t('radar.tracking') : t('radar.nearest')}
                 </Text>
                 <View style={styles.distRow}>
                   <Text style={styles.distValue}>{Math.round(activePin.distance_m)}</Text>
                   <Text style={styles.distUnit}>m</Text>
                 </View>
                 <Text numberOfLines={2} style={styles.directionHint}>
-                  {compassDirectionVi(activePin.bearing)}
+                  {compassDirection(activePin.bearing)}
                   {activePin.hint ? ` · ${activePin.hint}` : ''}
                 </Text>
               </View>
@@ -171,7 +181,7 @@ export function RadarScreen() {
               <Pressable
                 onPress={() => openExternalDirections(activePin)}
                 style={styles.dirButton}
-                accessibilityLabel="Mở chỉ đường Google Maps">
+                accessibilityLabel={t('radar.maps')}>
                 <LinearGradient
                   colors={['rgba(245, 76, 168, 0.25)', 'rgba(155, 107, 255, 0.25)']}
                   style={StyleSheet.absoluteFill}
@@ -293,12 +303,12 @@ export function RadarScreen() {
           <View style={styles.bottomCard}>
             <View style={styles.progressHeader}>
               <Text style={styles.progressTitle}>
-                {inUnlockRange
-                  ? `Đã vào bán kính ${unlockRadius}m!`
-                  : `Vào bán kính ${unlockRadius}m để mở khóa`}
+                {t(inUnlockRange ? 'radar.inside' : 'radar.outside', { radius: unlockRadius })}
               </Text>
               <Text style={[styles.progressMeta, inUnlockRange && { color: palette.cyan }]}>
-                {inUnlockRange ? 'Sẵn sàng' : `còn ${remainingToUnlock}m`}
+                {inUnlockRange
+                  ? t('radar.ready')
+                  : t('radar.remaining', { distance: remainingToUnlock })}
               </Text>
             </View>
 
@@ -315,7 +325,7 @@ export function RadarScreen() {
 
             <View style={styles.legendRow}>
               <Text style={styles.legendText}>
-                • {radarPins.length} Gem trong {RADAR_RADIUS_M}m
+                • {t('radar.count', { count: radarPins.length, radius: RADAR_RADIUS_M })}
               </Text>
               {fix && (
                 <Text
@@ -332,8 +342,8 @@ export function RadarScreen() {
               <Action
                 title={
                   unlockablePins.length >= 2
-                    ? `Mở khóa (${unlockablePins.length} Gem gần bạn)`
-                    : 'Mở khóa Gem ngay'
+                    ? t('radar.unlockMany', { count: unlockablePins.length })
+                    : t('common.unlock')
                 }
                 icon="lock-open-outline"
                 onPress={() => {
@@ -347,7 +357,7 @@ export function RadarScreen() {
             ) : (
               <Pressable onPress={() => router.back()} style={styles.backMapBtn}>
                 <Ionicons name="map-outline" size={17} color={palette.text} />
-                <Text style={styles.backMapText}>Về bản đồ</Text>
+                <Text style={styles.backMapText}>{t('common.map')}</Text>
               </Pressable>
             )}
           </View>

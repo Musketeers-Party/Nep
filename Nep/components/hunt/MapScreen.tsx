@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -28,7 +29,7 @@ import {
   getDistanceBand,
   haversineMeters,
 } from './geo';
-import { buildHotZones, getCategoryMeta, type HotZone } from './huntData';
+import { buildHotZones, getCategoryMeta } from './huntData';
 import { GemPickerModal } from './GemPickerModal';
 import { EmptyHuntState, LocationErrorState } from './HuntStates';
 import { trackHuntStarted } from './huntTelemetry';
@@ -38,14 +39,15 @@ import { useHuntLocation } from './useHuntLocation';
 type FilterChip = 'all' | 'hotzone' | Category;
 
 const FILTERS: { key: FilterChip; label: string; icon?: keyof typeof Ionicons.glyphMap }[] = [
-  { key: 'all', label: 'Tất cả', icon: 'sparkles' },
-  { key: 'hotzone', label: 'Hot Zone', icon: 'flame' },
-  { key: 'story', label: 'Lời nhắn', icon: 'chatbubble-ellipses-outline' },
-  { key: 'scenery', label: 'Cảnh đẹp', icon: 'image-outline' },
-  { key: 'food', label: 'Ẩm thực', icon: 'cafe-outline' },
+  { key: 'all', label: 'category.all', icon: 'sparkles' },
+  { key: 'hotzone', label: 'category.hotzone', icon: 'flame' },
+  { key: 'story', label: 'category.story', icon: 'chatbubble-ellipses-outline' },
+  { key: 'scenery', label: 'category.scenery', icon: 'image-outline' },
+  { key: 'food', label: 'category.food', icon: 'cafe-outline' },
 ];
 
 export function MapScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { bottom } = useSafeAreaInsets();
@@ -69,7 +71,7 @@ export function MapScreen() {
   const [viewCenter, setViewCenter] = useState<Coordinates | null>(null);
   const [zoomMeters, setZoomMeters] = useState(1_600);
   const [selectedPin, setSelectedPin] = useState<Pin | null>(null);
-  const [selectedZone, setSelectedZone] = useState<HotZone | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [showZoneSheet, setShowZoneSheet] = useState(false);
   const [pickerPins, setPickerPins] = useState<Pin[]>([]);
   const [emptyMinimized, setEmptyMinimized] = useState(false);
@@ -115,8 +117,8 @@ export function MapScreen() {
   }, [activeFilter, livePinsWithDistance, searchQuery]);
 
   const hotZones = useMemo(
-    () => buildHotZones(filteredPins, userCoord ?? effectiveCenter),
-    [effectiveCenter, filteredPins, userCoord]
+    () => buildHotZones(filteredPins, userCoord ?? effectiveCenter, t),
+    [effectiveCenter, filteredPins, userCoord, t]
   );
 
   const nearestZone = hotZones[0] ?? null;
@@ -139,7 +141,7 @@ export function MapScreen() {
 
   function handlePinPress(pin: Pin) {
     setSelectedPin(pin);
-    setSelectedZone(null);
+    setSelectedZoneId(null);
     const nearbyCluster = filteredPins
       .filter((candidate) => haversineMeters(pin, candidate) <= 45)
       .sort((a, b) => a.distance_m - b.distance_m);
@@ -172,7 +174,7 @@ export function MapScreen() {
   }
 
   const loadingNearby = nearbyRequest?.status === RequestStatus.Loading && pins.length === 0;
-  const highlightZone = selectedZone ?? nearestZone;
+  const highlightZone = hotZones.find((zone) => zone.id === selectedZoneId) ?? nearestZone;
 
   return (
     <View style={styles.root}>
@@ -195,7 +197,7 @@ export function MapScreen() {
         onZoomChange={setZoomMeters}
         onSelectPin={handlePinPress}
         onSelectZone={(zone) => {
-          setSelectedZone(zone);
+          setSelectedZoneId(zone.id);
           setViewCenter(zone.center);
           setShowZoneSheet(true);
         }}
@@ -211,20 +213,23 @@ export function MapScreen() {
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Tìm khu vực, con hẻm..."
+              placeholder={t('map.search')}
               placeholderTextColor={palette.subtle}
               style={styles.searchInput}
               returnKeyType="search"
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
+              <Pressable
+                accessibilityLabel={t('empty.clearSearch')}
+                onPress={() => setSearchQuery('')}
+                hitSlop={8}>
                 <Ionicons name="close-circle" size={18} color={palette.muted} />
               </Pressable>
             )}
           </View>
           <Pressable
             onPress={() => router.push('/hunt/radar')}
-            accessibilityLabel="Mở Radar cận cảnh"
+            accessibilityLabel={t('map.openRadar')}
             style={styles.iconPill}>
             <Ionicons name="radio-outline" size={20} color={palette.text} />
           </Pressable>
@@ -248,7 +253,9 @@ export function MapScreen() {
                     color={active ? palette.text : palette.muted}
                   />
                 )}
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{chip.label}</Text>
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                  {t(chip.label)}
+                </Text>
               </Pressable>
             );
           })}
@@ -259,7 +266,7 @@ export function MapScreen() {
           <View style={styles.ruleBadge}>
             <Ionicons name="lock-open-outline" size={12} color={palette.cyan} />
             <Text style={styles.ruleBadgeText}>
-              Mở khóa trong {policy.unlock_radius_m}m · GPS ≤ {policy.max_accuracy_m}m
+              {t('map.range', { radius: policy.unlock_radius_m, accuracy: policy.max_accuracy_m })}
             </Text>
           </View>
 
@@ -271,7 +278,7 @@ export function MapScreen() {
               }
               style={styles.offlineBadge}>
               <Ionicons name="cloud-offline-outline" size={12} color={palette.gold} />
-              <Text style={styles.offlineText}>Đang xem bản lưu · Thử lại</Text>
+              <Text style={styles.offlineText}>{t('map.cached')}</Text>
             </Pressable>
           )}
         </View>
@@ -284,19 +291,19 @@ export function MapScreen() {
         <Pressable
           onPress={() => setZoomMeters((z) => Math.max(400, z * 0.7))}
           style={styles.controlBtn}
-          accessibilityLabel="Phóng to">
+          accessibilityLabel={t('map.zoomIn')}>
           <Ionicons name="add" size={20} color={palette.text} />
         </Pressable>
         <Pressable
           onPress={() => setZoomMeters((z) => Math.min(6000, z * 1.4))}
           style={styles.controlBtn}
-          accessibilityLabel="Thu nhỏ">
+          accessibilityLabel={t('map.zoomOut')}>
           <Ionicons name="remove" size={20} color={palette.text} />
         </Pressable>
         <Pressable
           onPress={handleRecenter}
           style={[styles.controlBtn, styles.recenterBtn]}
-          accessibilityLabel="Về vị trí của tôi">
+          accessibilityLabel={t('map.recenter')}>
           <Ionicons name="locate" size={20} color={palette.cyan} />
         </Pressable>
       </View>
@@ -306,29 +313,25 @@ export function MapScreen() {
         {loadingNearby ? (
           <View style={styles.loadingBanner}>
             <ActivityIndicator color={palette.pink} />
-            <Text style={styles.loadingText}>Đang quét Gem quanh bạn...</Text>
+            <Text style={styles.loadingText}>{t('map.scanning')}</Text>
           </View>
         ) : filteredPins.length === 0 ? (
           emptyMinimized ? (
             <Pressable onPress={() => setEmptyMinimized(false)} style={styles.emptyMiniPill}>
               <View style={styles.emptyMiniLeft}>
                 <Ionicons name="radio-outline" size={16} color={palette.purple} />
-                <Text style={styles.emptyMiniText}>Chưa có Gem quanh đây</Text>
+                <Text style={styles.emptyMiniText}>{t('empty.nearby')}</Text>
               </View>
               <View style={styles.emptyMiniRight}>
-                <Text style={styles.emptyMiniAction}>Mở rộng</Text>
+                <Text style={styles.emptyMiniAction}>{t('empty.expand')}</Text>
                 <Ionicons name="chevron-up" size={16} color={palette.pinkText} />
               </View>
             </Pressable>
           ) : (
             <EmptyHuntState
-              title="Chưa có Gem quanh đây"
-              body={
-                pins.length === 0
-                  ? 'Chưa có Gem nào trong bán kính 5km. Hãy là người đầu tiên để lại dấu vết tại đây!'
-                  : 'Không có Gem nào khớp bộ lọc hiện tại. Thử xóa bộ lọc để xem toàn bộ khu vực.'
-              }
-              primaryLabel={pins.length === 0 ? 'Thả Gem đầu tiên' : 'Xóa bộ lọc'}
+              title={t('empty.nearby')}
+              body={pins.length === 0 ? t('empty.noGems') : t('empty.noFilters')}
+              primaryLabel={pins.length === 0 ? t('empty.first') : t('empty.clearFilters')}
               onPrimary={() => {
                 if (pins.length === 0) {
                   router.push('/hunt/drop');
@@ -337,7 +340,7 @@ export function MapScreen() {
                   setActiveFilter('all');
                 }
               }}
-              secondaryLabel="Làm mới bản đồ"
+              secondaryLabel={t('map.refresh')}
               onSecondary={handleRecenter}
               onMinimize={() => setEmptyMinimized(true)}
             />
@@ -345,7 +348,7 @@ export function MapScreen() {
         ) : highlightZone ? (
           <Pressable
             onPress={() => {
-              setSelectedZone(highlightZone);
+              setSelectedZoneId(highlightZone.id);
               setShowZoneSheet(true);
             }}
             style={styles.hotZoneCard}>
@@ -355,13 +358,15 @@ export function MapScreen() {
                   <Ionicons name="flame" size={16} color={palette.pink} />
                 </View>
                 <View style={styles.hotZoneMeta}>
-                  <Text style={styles.hotZoneEyebrow}>HOT ZONE GẦN BẠN</Text>
+                  <Text style={styles.hotZoneEyebrow}>{t('map.zone')}</Text>
                   <Text numberOfLines={1} style={styles.hotZoneTitle}>
                     {highlightZone.name}
                   </Text>
                   <Text style={styles.hotZoneSub}>
-                    {highlightZone.pins.length} Gem đang sống · cách{' '}
-                    {formatDistance(highlightZone.distanceM)}
+                    {t('map.activeCount', {
+                      count: highlightZone.pins.length,
+                      distance: formatDistance(highlightZone.distanceM),
+                    })}
                   </Text>
                 </View>
               </View>
@@ -376,7 +381,7 @@ export function MapScreen() {
                 end={{ x: 1, y: 1 }}
                 style={styles.goButton}>
                 <Ionicons name="navigate" size={14} color={palette.text} />
-                <Text style={styles.goButtonText}>Đi</Text>
+                <Text style={styles.goButtonText}>{t('map.go')}</Text>
               </LinearGradient>
             </Pressable>
           </Pressable>
@@ -409,39 +414,45 @@ export function MapScreen() {
                 <View style={styles.sheetHeader}>
                   <View style={styles.sheetBadge}>
                     <Ionicons name="flame" size={12} color={palette.pink} />
-                    <Text style={styles.sheetBadgeText}>HOT ZONE</Text>
+                    <Text style={styles.sheetBadgeText}>{t('map.zoneBadge')}</Text>
                   </View>
-                  <Pressable onPress={() => setShowZoneSheet(false)} hitSlop={10}>
+                  <Pressable
+                    accessibilityLabel={t('alerts.actions.close')}
+                    onPress={() => setShowZoneSheet(false)}
+                    hitSlop={10}>
                     <Ionicons name="close" size={22} color={palette.muted} />
                   </Pressable>
                 </View>
 
                 <Text style={styles.sheetTitle}>{highlightZone.name}</Text>
                 <Text style={styles.sheetSub}>
-                  {highlightZone.district} · cách bạn {formatDistance(highlightZone.distanceM)} ·{' '}
-                  khoảng {Math.max(1, Math.round(highlightZone.distanceM / 75))} phút đi bộ
+                  {t('map.walk', {
+                    district: highlightZone.district,
+                    distance: formatDistance(highlightZone.distanceM),
+                    minutes: Math.max(1, Math.round(highlightZone.distanceM / 75)),
+                  })}
                 </Text>
 
                 <View style={styles.statsRow}>
                   <View style={styles.statBox}>
                     <Text style={styles.statValue}>{highlightZone.pins.length}</Text>
-                    <Text style={styles.statLabel}>Gem đang sống</Text>
+                    <Text style={styles.statLabel}>{t('map.active')}</Text>
                   </View>
                   <View style={styles.statBox}>
                     <Text style={[styles.statValue, { color: palette.gold }]}>
                       {highlightZone.seededCount}
                     </Text>
-                    <Text style={styles.statLabel}>Gem chính chủ</Text>
+                    <Text style={styles.statLabel}>{t('map.official')}</Text>
                   </View>
                   <View style={styles.statBox}>
                     <Text style={[styles.statValue, { color: palette.cyan }]}>
                       ≤{policy.unlock_radius_m}m
                     </Text>
-                    <Text style={styles.statLabel}>Bán kính mở</Text>
+                    <Text style={styles.statLabel}>{t('map.radius')}</Text>
                   </View>
                 </View>
 
-                <Text style={styles.sectionLabel}>Gem nổi bật trong khu</Text>
+                <Text style={styles.sectionLabel}>{t('map.featured')}</Text>
                 <ScrollView style={styles.zoneGemList} showsVerticalScrollIndicator={false}>
                   {highlightZone.pins.slice(0, 5).map((pin) => {
                     const meta = getCategoryMeta(pin.category);
@@ -467,11 +478,11 @@ export function MapScreen() {
                         </View>
                         <View style={styles.zoneGemInfo}>
                           <Text numberOfLines={1} style={styles.zoneGemHint}>
-                            {pin.hint || 'Lời nhắn bí ẩn'}
+                            {pin.hint || t('common.unknownMessage')}
                           </Text>
                           <Text style={styles.zoneGemMeta}>
-                            {meta.label} · {formatRemainingTime(pin.expires_at)}
-                            {pin.seeded ? ' · Nép Seed' : ''}
+                            {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
+                            {pin.seeded ? ` · ${t('common.official')}` : ''}
                           </Text>
                         </View>
                         <Text style={styles.zoneGemDist}>{formatDistance(pin.distance_m)}</Text>
@@ -481,7 +492,7 @@ export function MapScreen() {
                 </ScrollView>
 
                 <Action
-                  title="Dẫn đường đến khu vực"
+                  title={t('map.navigate')}
                   icon="navigate-outline"
                   onPress={() => {
                     setShowZoneSheet(false);

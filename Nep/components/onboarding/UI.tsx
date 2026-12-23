@@ -1,4 +1,4 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -101,10 +101,11 @@ export function Page({
 }
 
 export function BackButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Quay lại"
+      accessibilityLabel={t('common.back')}
       disabled={disabled}
       hitSlop={8}
       onPress={onPress}

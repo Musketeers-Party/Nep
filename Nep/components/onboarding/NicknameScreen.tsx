@@ -1,4 +1,4 @@
-// Contribution record: ../../../AI_ASSISTANCE.md.
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,19 +17,11 @@ import { useOnboarding } from './Onboarding';
 import { Action, AmbientGlow, BackButton, errorMessage, Page, palette, typography } from './UI';
 
 const colors = [
-  { label: 'Hồng', value: '#f54ca8', gradientEnd: '#6e5cff' },
-  { label: 'Tím', value: '#9b6bff', gradientEnd: '#5a3ec8' },
-  { label: 'Lam', value: '#4d7cff', gradientEnd: '#3548b8' },
-  { label: 'Xanh ngọc', value: '#33d1eb', gradientEnd: '#3578e5' },
-  { label: 'Vàng', value: '#f7ca45', gradientEnd: '#e67e22', crown: true },
-];
-
-const nicknames = [
-  'meo-dem-quan-3',
-  'cu-dem-sai-gon',
-  'gio-hem-51',
-  'dom-dom-lac',
-  'ke-lang-thang',
+  { label: 'nickname.pink', value: '#f54ca8', gradientEnd: '#6e5cff' },
+  { label: 'nickname.purple', value: '#9b6bff', gradientEnd: '#5a3ec8' },
+  { label: 'nickname.blue', value: '#4d7cff', gradientEnd: '#3548b8' },
+  { label: 'nickname.cyan', value: '#33d1eb', gradientEnd: '#3578e5' },
+  { label: 'nickname.gold', value: '#f7ca45', gradientEnd: '#e67e22', crown: true },
 ];
 
 function GhostIcon({ size = 24, color = '#ffffff' }: { size?: number; color?: string }) {
@@ -62,11 +54,20 @@ function CrownIcon() {
 }
 
 export function NicknameScreen() {
+  const { t } = useTranslation();
   const showAlert = useAppAlert();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { finishNickname } = useOnboarding();
-  const [nickname, setNickname] = useState(nicknames[0]);
+  const nicknames = [
+    t('nickname.cat'),
+    t('nickname.owl'),
+    t('nickname.breeze'),
+    t('nickname.firefly'),
+    t('nickname.wanderer'),
+  ];
+  const [draft, setNickname] = useState<string>();
+  const nickname = draft ?? nicknames[0];
   const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [busy, setBusy] = useState(false);
 
@@ -122,17 +123,15 @@ export function NicknameScreen() {
       header={
         <View style={styles.topBar}>
           <BackButton onPress={() => void goBack()} disabled={busy} />
-          <Text style={styles.stepText}>Bước 2/3</Text>
+          <Text style={styles.stepText}>{t('nickname.step')}</Text>
           <View style={styles.topSpacer} />
         </View>
       }
-      footer={<Action title="Tiếp tục" busy={busy} onPress={submit} />}>
+      footer={<Action title={t('common.next')} busy={busy} onPress={submit} />}>
       <Text accessibilityRole="header" style={typography.title}>
-        Chọn biệt danh ẩn danh
+        {t('nickname.title')}
       </Text>
-      <Text style={typography.body}>
-        Người khác chỉ thấy biệt danh này, không bao giờ thấy tên thật hay vị trí của bạn.
-      </Text>
+      <Text style={typography.body}>{t('nickname.body')}</Text>
 
       <View
         style={[
@@ -154,14 +153,14 @@ export function NicknameScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={typography.label}>Màu hào quang</Text>
+        <Text style={typography.label}>{t('nickname.color')}</Text>
         <View style={styles.swatchRow}>
           {colors.map((option) => {
             const active = selectedColor.value === option.value;
             return (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={option.label}
+                accessibilityLabel={t(option.label)}
                 accessibilityState={{ selected: active }}
                 disabled={busy}
                 hitSlop={6}
@@ -189,20 +188,20 @@ export function NicknameScreen() {
         ]}>
         <GhostIcon size={19} color="#ded4ef" />
         <TextInput
-          accessibilityLabel="Biệt danh ẩn danh"
+          accessibilityLabel={t('nickname.label')}
           autoCapitalize="none"
           autoCorrect={false}
           editable={!busy}
           maxLength={32}
           onChangeText={setNickname}
-          placeholder="nhap-biet-danh"
+          placeholder={t('nickname.placeholder')}
           placeholderTextColor={palette.subtle}
           style={styles.input}
           value={nickname}
         />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Đổi biệt danh gợi ý"
+          accessibilityLabel={t('nickname.shuffle')}
           disabled={busy}
           hitSlop={10}
           onPress={shuffleNickname}
@@ -212,7 +211,7 @@ export function NicknameScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={typography.label}>Gợi ý cho bạn</Text>
+        <Text style={typography.label}>{t('nickname.suggestions')}</Text>
         <View style={styles.chips}>
           {nicknames.slice(1).map((suggestion) => {
             const active = nickname.trim().toLowerCase() === suggestion;

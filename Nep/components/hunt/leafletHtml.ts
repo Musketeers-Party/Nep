@@ -1,7 +1,10 @@
+import type { TFunction } from 'i18next';
 import type { Coordinates, Pin } from '~/types/gems';
 import { getCategoryMeta, type HotZone } from './huntData';
 
 export interface MapBridgePayload {
+  title: string;
+  attribution: string;
   userLocation: Coordinates | null;
   viewCenter: Coordinates;
   zoom: number;
@@ -22,7 +25,7 @@ export interface MapBridgePayload {
     name: string;
     latitude: number;
     longitude: number;
-    count: number;
+    countLabel: string;
     radius: number;
   }[];
 }
@@ -46,6 +49,7 @@ export function zoomToMeters(zoom: number): number {
 }
 
 export function buildMapPayload({
+  t,
   userLocation,
   viewCenter,
   pins,
@@ -56,6 +60,7 @@ export function buildMapPayload({
   metersPerScreenWidth,
   showRouteLine,
 }: {
+  t: TFunction;
   userLocation: Coordinates | null;
   viewCenter: Coordinates;
   pins: Pin[];
@@ -67,6 +72,8 @@ export function buildMapPayload({
   showRouteLine: boolean;
 }): MapBridgePayload {
   return {
+    title: t('map.name'),
+    attribution: t('map.attribution'),
     userLocation,
     viewCenter,
     zoom: metersToZoom(metersPerScreenWidth),
@@ -82,7 +89,7 @@ export function buildMapPayload({
         longitude: pin.longitude,
         color: meta.color,
         glyph: pin.category === 'story' ? 'T' : meta.glyph,
-        label: pin.hint || meta.label,
+        label: pin.hint || t(meta.label),
       };
     }),
     hotZones: hotZones.map((zone) => ({
@@ -90,7 +97,7 @@ export function buildMapPayload({
       name: zone.name,
       latitude: zone.center.latitude,
       longitude: zone.center.longitude,
-      count: zone.pins.length,
+      countLabel: t('map.count', { count: zone.pins.length }),
       radius: Math.max(130, Math.min(260, 100 + zone.pins.length * 25)),
     })),
   };
@@ -215,7 +222,7 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
+      attribution: '&copy; <span id="osm-credit"></span>'
     }).addTo(map);
 
     var layerGroup = L.layerGroup().addTo(map);
@@ -231,6 +238,9 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
 
     function render(next) {
       state = next;
+      document.title = next.title;
+      var credit = document.getElementById('osm-credit');
+      if (credit) credit.textContent = next.attribution;
       var nextPropKey = next.viewCenter.latitude.toFixed(5) + ',' + next.viewCenter.longitude.toFixed(5) + ',' + next.zoom;
       if (nextPropKey !== prevPropKey) {
         prevPropKey = nextPropKey;
@@ -256,9 +266,12 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
           fillOpacity: isSel ? 0.18 : 0.1
         }).addTo(layerGroup);
 
+        var pill = document.createElement('div');
+        pill.className = 'zone-pill' + (isSel ? ' selected' : '');
+        pill.textContent = zone.name + ' · ' + zone.countLabel;
         var pillIcon = L.divIcon({
           className: '',
-          html: '<div class="zone-pill' + (isSel ? ' selected' : '') + '">' + zone.name + ' · ' + zone.count + ' Gem</div>',
+          html: pill,
           iconSize: [140, 24],
           iconAnchor: [70, 12]
         });
@@ -299,6 +312,7 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
           iconAnchor: [size / 2, size / 2]
         });
         var pm = L.marker([pin.latitude, pin.longitude], { icon: pinIcon }).addTo(layerGroup);
+        pm.getElement().setAttribute('aria-label', pin.label);
         pm.on('click', function () { emit({ type: 'pin_press', id: pin.id }); });
       });
     }

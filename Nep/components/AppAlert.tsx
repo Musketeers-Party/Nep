@@ -1,4 +1,3 @@
-// Contribution record: ../../AI_ASSISTANCE.md.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';

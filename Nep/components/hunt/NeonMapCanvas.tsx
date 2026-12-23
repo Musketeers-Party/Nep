@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
@@ -44,12 +45,14 @@ export function NeonMapCanvas({
   height,
   attributionBottomInset = 0,
 }: NeonMapCanvasProps) {
+  const { t } = useTranslation();
   const webViewRef = useRef<WebView | null>(null);
   const lastCenterRef = useRef(viewCenter);
 
   const payload = useMemo(
     () =>
       buildMapPayload({
+        t,
         userLocation,
         viewCenter,
         pins,
@@ -68,6 +71,7 @@ export function NeonMapCanvas({
       selectedPinId,
       selectedZoneId,
       showRouteLine,
+      t,
       userLocation,
       viewCenter,
     ]

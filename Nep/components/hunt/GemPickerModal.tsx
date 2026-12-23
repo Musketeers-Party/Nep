@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -24,6 +25,7 @@ export function GemPickerModal({
   onSelect,
   onClose,
 }: GemPickerModalProps) {
+  const { t } = useTranslation();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
@@ -32,17 +34,18 @@ export function GemPickerModal({
           <View style={styles.header}>
             <View style={styles.badge}>
               <Ionicons name="sparkles" size={12} color={palette.pink} />
-              <Text style={styles.badgeText}>{pins.length} GEM TRONG VÙNG</Text>
+              <Text style={styles.badgeText}>{t('picker.count', { count: pins.length })}</Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={10}>
+            <Pressable
+              accessibilityLabel={t('alerts.actions.close')}
+              onPress={onClose}
+              hitSlop={10}>
               <Ionicons name="close" size={22} color={palette.muted} />
             </Pressable>
           </View>
 
-          <Text style={styles.title}>Bạn muốn mở Gem nào?</Text>
-          <Text style={styles.subtitle}>
-            Có nhiều Gem đang ở gần nhau. Chọn một Gem bên dưới để xem hoặc mở khóa.
-          </Text>
+          <Text style={styles.title}>{t('picker.title')}</Text>
+          <Text style={styles.subtitle}>{t('picker.body')}</Text>
 
           <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
             {pins.map((pin) => {
@@ -65,10 +68,10 @@ export function GemPickerModal({
 
                   <View style={styles.rowBody}>
                     <Text numberOfLines={1} style={styles.rowTitle}>
-                      {pin.hint || 'Lời nhắn bí ẩn'}
+                      {pin.hint || t('common.unknownMessage')}
                     </Text>
                     <Text style={styles.rowSub}>
-                      {meta.label} · {formatRemainingTime(pin.expires_at)}
+                      {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
                     </Text>
                   </View>
 
@@ -77,7 +80,11 @@ export function GemPickerModal({
                       {formatDistance(pin.distance_m)}
                     </Text>
                     <Text style={styles.statusText}>
-                      {unlocked ? 'Đã mở' : inRange ? 'Mở ngay' : 'Đang khóa'}
+                      {unlocked
+                        ? t('common.unlocked')
+                        : inRange
+                          ? t('common.open')
+                          : t('common.locked')}
                     </Text>
                   </View>
                 </Pressable>
@@ -85,7 +92,7 @@ export function GemPickerModal({
             })}
           </ScrollView>
 
-          <Action title="Đóng" kind="link" onPress={onClose} />
+          <Action title={t('alerts.actions.close')} kind="link" onPress={onClose} />
         </Pressable>
       </Pressable>
     </Modal>

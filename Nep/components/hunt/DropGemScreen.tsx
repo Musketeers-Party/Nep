@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -23,7 +24,7 @@ import { ApiCode } from '~/types/api';
 import { type Category, type CreatedGem, GemLimits } from '~/types/gems';
 import type { Timestamp, UUID } from '~/types/shared';
 import { ApiError } from '~/utils/api';
-import { DEFAULT_POLICY, formatRemainingTime, validateFix } from './geo';
+import { DEFAULT_POLICY, formatRemainingTime, type HuntMessage, validateFix } from './geo';
 import { CATEGORY_META } from './huntData';
 import { LocationErrorState } from './HuntStates';
 import { trackPostResult } from './huntTelemetry';
@@ -36,6 +37,7 @@ type TtlOption = '24h' | '7d';
 const FALLBACK_CENTER = { latitude: 10.7769, longitude: 106.7009 };
 
 export function DropGemScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const dispatch = useAppDispatch();
   const {
@@ -55,7 +57,7 @@ export function DropGemScreen() {
   const [message, setMessage] = useState('');
   const [ttl, setTtl] = useState<TtlOption>('24h');
   const [submitting, setSubmitting] = useState(false);
-  const [errorText, setErrorText] = useState<string | null>(null);
+  const [error, setError] = useState<HuntMessage | null>(null);
   const [createdGem, setCreatedGem] = useState<CreatedGem | null>(null);
 
   // Reuse the same request_id when retrying a failed submission so the server deduplicates safely.
@@ -74,30 +76,30 @@ export function DropGemScreen() {
     requestIdRef.current = uuidv7() as UUID;
     setCreatedGem(null);
     setMessage('');
-    setErrorText(null);
+    setError(null);
     setMode('text');
   }
 
   async function handleSubmit() {
     const trimmed = message.trim();
     if (!trimmed) {
-      setErrorText('Hãy viết một lời nhắn trước khi thả Gem.');
+      setError({ key: 'drop.empty' });
       return;
     }
     if (trimmed.includes('\0') || Array.from(trimmed).length > GemLimits.maxMessageLength) {
-      setErrorText(`Lời nhắn tối đa ${GemLimits.maxMessageLength} ký tự.`);
+      setError({ key: 'drop.limit', values: { limit: GemLimits.maxMessageLength } });
       return;
     }
 
     setSubmitting(true);
-    setErrorText(null);
+    setError(null);
     const reqId = requestIdRef.current;
 
     try {
       const freshFix = await getFreshFix();
       const check = validateFix(freshFix, policy);
       if (!check.ok) {
-        setErrorText(check.message);
+        setError(check);
         setSubmitting(false);
         return;
       }
@@ -122,26 +124,28 @@ export function DropGemScreen() {
       if (err instanceof ApiError) {
         if (err.code === ApiCode.NetworkError) {
           trackPostResult(reqId, 'network_error');
-          setErrorText('Mất kết nối mạng. Bản nháp vẫn được giữ, bạn có thể thử lại.');
+          setError({ key: 'drop.network' });
         } else if (err.status && err.status >= 500) {
           trackPostResult(reqId, 'server_error');
-          setErrorText('Máy chủ tạm bận. Bản nháp vẫn được giữ, hãy thử lại sau.');
+          setError({ key: 'drop.busy' });
         } else {
           trackPostResult(reqId, 'expected_rejection');
           const msg = err.message?.toLowerCase() ?? '';
-          if (msg.includes('outside approved')) {
+          if (err.code === 'OUTSIDE_ZONE' || msg.includes('outside approved')) {
             const coordText = fix
               ? ` (${fix.latitude.toFixed(5)}, ${fix.longitude.toFixed(5)})`
               : '';
-            setErrorText(
-              `Vị trí hiện tại${coordText} nằm ngoài khu vực được phép thả Gem. Hãy thêm tọa độ này vào bảng nep.zones trên Supabase để test.`
-            );
+            setError({ key: 'drop.outside', values: { coordinates: coordText } });
+          } else if (err.code === ApiCode.DailyGemLimit) {
+            setError({ key: 'drop.dailyLimit' });
+          } else if (err.code === ApiCode.ProPassRequired) {
+            setError({ key: 'drop.premiumOnly' });
           } else {
-            setErrorText(err.message || 'Không thể thả Gem tại vị trí này.');
+            setError({ key: 'drop.failed' });
           }
         }
       } else {
-        setErrorText(err instanceof Error ? err.message : 'Không thể lấy vị trí GPS chính xác.');
+        setError({ key: 'location.help' });
       }
     } finally {
       setSubmitting(false);
@@ -173,9 +177,9 @@ export function DropGemScreen() {
             />
           </View>
 
-          <Text style={[typography.title, typography.center]}>Gem đã được giấu!</Text>
+          <Text style={[typography.title, typography.center]}>{t('drop.success')}</Text>
           <Text style={[typography.body, typography.center, styles.successSub]}>
-            Lời nhắn của bạn đang phát sáng tại vị trí hiện tại. Chỉ ai đến tận nơi mới đọc được.
+            {t('drop.successBody')}
           </Text>
 
           <View style={styles.expiryPill}>
@@ -185,18 +189,16 @@ export function DropGemScreen() {
 
           <View style={styles.infoPanel}>
             <Ionicons name="sparkles-outline" size={18} color={palette.purple} />
-            <Text style={styles.infoPanelText}>
-              Gem nhận nhiều Good sẽ sống lâu hơn. Gem bị chấm Trap sẽ nhanh tan biến.
-            </Text>
+            <Text style={styles.infoPanelText}>{t('drop.tip')}</Text>
           </View>
 
           <View style={styles.successActions}>
             <Action
-              title="Xem trên bản đồ"
+              title={t('drop.viewMap')}
               icon="map-outline"
               onPress={() => router.replace('/(drawer)/(tabs)')}
             />
-            <Action title="Thả thêm một Gem" kind="link" onPress={resetComposer} />
+            <Action title={t('drop.another')} kind="link" onPress={resetComposer} />
           </View>
         </View>
       </SafeAreaView>
@@ -214,11 +216,19 @@ export function DropGemScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.closeBtn} hitSlop={8}>
+          <Pressable
+            accessibilityLabel={t('alerts.actions.close')}
+            onPress={() => router.back()}
+            style={styles.closeBtn}
+            hitSlop={8}>
             <Ionicons name="close" size={20} color={palette.text} />
           </Pressable>
-          <Text style={styles.headerTitle}>Thả Gem</Text>
-          <Pressable onPress={refreshLocation} style={styles.closeBtn} hitSlop={8}>
+          <Text style={styles.headerTitle}>{t('drop.title')}</Text>
+          <Pressable
+            accessibilityLabel={t('radar.rescan')}
+            onPress={refreshLocation}
+            style={styles.closeBtn}
+            hitSlop={8}>
             <Ionicons name="locate-outline" size={18} color={palette.cyan} />
           </Pressable>
         </View>
@@ -246,8 +256,8 @@ export function DropGemScreen() {
                 />
                 <Text style={styles.gpsPillText}>
                   {fix
-                    ? `Vị trí hiện tại · chính xác ±${Math.round(fix.accuracy_m)}m`
-                    : 'Đang lấy tọa độ GPS...'}
+                    ? t('drop.accuracy', { accuracy: Math.round(fix.accuracy_m) })
+                    : t('drop.loading')}
                 </Text>
               </View>
             </View>
@@ -259,7 +269,7 @@ export function DropGemScreen() {
               onPress={() => setMode('text')}
               style={[styles.modeTab, mode === 'text' && styles.modeTabActive]}>
               <Text style={[styles.modeTabText, mode === 'text' && styles.modeTabTextActive]}>
-                T Chữ
+                {t('drop.text')}
               </Text>
             </Pressable>
             <Pressable
@@ -271,7 +281,7 @@ export function DropGemScreen() {
                 color={mode === 'voice' ? palette.text : palette.muted}
               />
               <Text style={[styles.modeTabText, mode === 'voice' && styles.modeTabTextActive]}>
-                Giọng nói
+                {t('drop.voice')}
               </Text>
               <Ionicons name="ribbon" size={12} color={palette.gold} />
             </Pressable>
@@ -284,7 +294,7 @@ export function DropGemScreen() {
                 color={mode === 'image' ? palette.text : palette.muted}
               />
               <Text style={[styles.modeTabText, mode === 'image' && styles.modeTabTextActive]}>
-                Hình ảnh
+                {t('drop.image')}
               </Text>
               <Ionicons name="ribbon" size={12} color={palette.gold} />
             </Pressable>
@@ -297,15 +307,11 @@ export function DropGemScreen() {
                 <Text style={styles.premiumBadgeText}>NÉP PREMIUM</Text>
               </View>
               <Text style={styles.premiumTitle}>
-                {mode === 'voice'
-                  ? 'Gem giọng nói đang phát triển'
-                  : 'Gem hình ảnh yêu cầu Pro Pass'}
+                {mode === 'voice' ? t('drop.voiceSoon') : t('drop.imagePass')}
               </Text>
-              <Text style={styles.premiumSub}>
-                Phiên bản thử nghiệm ưu tiên lời nhắn chữ để đảm bảo tải nhanh và riêng tư.
-              </Text>
+              <Text style={styles.premiumSub}>{t('drop.preview')}</Text>
               <Pressable onPress={() => setMode('text')} style={styles.backToTextBtn}>
-                <Text style={styles.backToTextLabel}>Chuyển sang soạn chữ</Text>
+                <Text style={styles.backToTextLabel}>{t('drop.backToText')}</Text>
               </Pressable>
             </View>
           ) : (
@@ -317,7 +323,7 @@ export function DropGemScreen() {
                   onChangeText={setMessage}
                   multiline
                   maxLength={GemLimits.maxMessageLength}
-                  placeholder="Góc này chiều nào cũng có nắng xiên qua giàn hoa giấy. Ngồi đợi hoàng hôn rồi kể mình nghe bạn đã nghĩ gì nhé."
+                  placeholder={t('drop.placeholder')}
                   placeholderTextColor={palette.subtle}
                   style={styles.textInput}
                   textAlignVertical="top"
@@ -325,7 +331,7 @@ export function DropGemScreen() {
                 <View style={styles.composerFooter}>
                   <View style={styles.anonRow}>
                     <Ionicons name="eye-off-outline" size={13} color={palette.muted} />
-                    <Text style={styles.anonText}>Không ký tên · ẩn danh</Text>
+                    <Text style={styles.anonText}>{t('drop.anonymous')}</Text>
                   </View>
                   <Text
                     style={[
@@ -338,7 +344,7 @@ export function DropGemScreen() {
               </View>
 
               {/* Category Chips */}
-              <Text style={styles.sectionLabel}>Danh mục</Text>
+              <Text style={styles.sectionLabel}>{t('drop.category')}</Text>
               <View style={styles.categoryRow}>
                 {policy.categories.map((cat) => {
                   const meta = CATEGORY_META[cat] ?? CATEGORY_META.other;
@@ -357,7 +363,7 @@ export function DropGemScreen() {
                         color={active ? meta.color : palette.muted}
                       />
                       <Text style={[styles.catChipText, active && { color: palette.text }]}>
-                        {meta.label}
+                        {t(meta.label)}
                       </Text>
                     </Pressable>
                   );
@@ -367,41 +373,41 @@ export function DropGemScreen() {
           )}
 
           {/* Thời gian tồn tại */}
-          <Text style={styles.sectionLabel}>Thời gian tồn tại</Text>
+          <Text style={styles.sectionLabel}>{t('drop.duration')}</Text>
           <View style={styles.ttlRow}>
             <Pressable
               onPress={() => setTtl('24h')}
               style={[styles.ttlCard, ttl === '24h' && styles.ttlCardActive]}>
               <Ionicons name="hourglass-outline" size={16} color={palette.cyan} />
-              <Text style={styles.ttlTitle}>24 giờ</Text>
-              <Text style={styles.ttlSub}>Miễn phí · Good giúp sống lâu hơn</Text>
+              <Text style={styles.ttlTitle}>{t('drop.day')}</Text>
+              <Text style={styles.ttlSub}>{t('drop.free')}</Text>
             </Pressable>
 
             <Pressable
               onPress={() => {
                 if (hasPro) setTtl('7d');
-                else setErrorText('Thời hạn 7 ngày dành cho tài khoản Nép Premium.');
+                else setError({ key: 'drop.premiumOnly' });
               }}
               style={[styles.ttlCard, ttl === '7d' && styles.ttlCardActive]}>
               <View style={styles.ttlHeaderRow}>
                 <Ionicons name="infinite-outline" size={16} color={palette.gold} />
                 <Ionicons name="ribbon" size={13} color={palette.gold} />
               </View>
-              <Text style={styles.ttlTitle}>Bất tử 7 ngày</Text>
-              <Text style={styles.ttlSub}>Gói Premium</Text>
+              <Text style={styles.ttlTitle}>{t('drop.week')}</Text>
+              <Text style={styles.ttlSub}>{t('drop.premium')}</Text>
             </Pressable>
           </View>
 
-          {errorText && (
+          {error && (
             <View style={styles.errorBanner}>
               <Ionicons name="alert-circle-outline" size={16} color={palette.gold} />
-              <Text style={styles.errorText}>{errorText}</Text>
+              <Text style={styles.errorText}>{t(error.key, error.values)}</Text>
             </View>
           )}
 
           <View style={styles.submitWrap}>
             <Action
-              title="Thả Gem tại đây"
+              title={t('drop.submit')}
               icon="sparkles-outline"
               busy={submitting}
               disabled={mode !== 'text'}

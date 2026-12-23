@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Linking from 'expo-linking';
@@ -7,28 +8,29 @@ import Svg, { Circle } from 'react-native-svg';
 import { Action, AmbientGlow, palette, typography } from '~/components/onboarding/UI';
 
 export function EmptyHuntState({
-  title = 'Khu vực này còn yên ắng',
-  body = 'Chưa có Gem nào trong bán kính 100m. Hãy là người đầu tiên để lại dấu vết, hoặc ghé Hot Zone gần nhất.',
-  primaryLabel = 'Tìm Hot Zone gần nhất',
+  title,
+  body,
+  primaryLabel,
   onPrimary,
-  secondaryLabel = 'Làm mới',
+  secondaryLabel,
   onSecondary,
   onMinimize,
 }: {
-  title?: string;
-  body?: string;
-  primaryLabel?: string;
+  title: string;
+  body: string;
+  primaryLabel: string;
   onPrimary?: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
   onMinimize?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.emptyCard}>
       {onMinimize && (
         <Pressable
           onPress={onMinimize}
-          accessibilityLabel="Thu nhỏ thông báo"
+          accessibilityLabel={t('empty.collapse')}
           hitSlop={10}
           style={styles.minimizeBtn}>
           <Ionicons name="chevron-down" size={18} color={palette.muted} />
@@ -47,18 +49,14 @@ export function EmptyHuntState({
       {onSecondary && (
         <Pressable onPress={onSecondary} style={styles.secondaryBtn}>
           <Ionicons name="refresh-outline" size={16} color={palette.muted} />
-          <Text style={styles.secondaryText}>{secondaryLabel}</Text>
+          <Text style={styles.secondaryText}>{secondaryLabel ?? t('common.refresh')}</Text>
         </Pressable>
       )}
     </View>
   );
 }
 
-const LOCATION_TIPS = [
-  'Bật Dịch vụ vị trí trong Cài đặt điện thoại',
-  'Cho phép Nép dùng vị trí chính xác',
-  'Tránh hầm xe hoặc phòng kín',
-] as const;
+const LOCATION_TIPS = ['location.enable', 'location.precise', 'location.outside'] as const;
 
 export function LocationErrorState({
   message,
@@ -67,6 +65,7 @@ export function LocationErrorState({
   message?: string | null;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.errorContainer}>
       <AmbientGlow color="#b8325c" secondaryColor="#5b3cc4" cy="26%" opacity={0.28} />
@@ -86,11 +85,10 @@ export function LocationErrorState({
       </View>
 
       <Text style={[typography.title, typography.center, styles.errorTitle]}>
-        Không xác định được vị trí
+        {t('location.unavailable')}
       </Text>
       <Text style={[typography.body, typography.center, styles.errorBody]}>
-        {message ||
-          'Nép cần GPS để dẫn đường và mở khóa Gem. Hãy bật Dịch vụ vị trí hoặc di chuyển ra nơi thoáng hơn.'}
+        {message || t('location.help')}
       </Text>
 
       <View style={styles.tipsPanel}>
@@ -99,20 +97,20 @@ export function LocationErrorState({
             <View style={styles.tipNumber}>
               <Text style={styles.tipNumberText}>{idx + 1}</Text>
             </View>
-            <Text style={styles.tipText}>{tip}</Text>
+            <Text style={styles.tipText}>{t(tip)}</Text>
           </View>
         ))}
       </View>
 
       <View style={styles.errorActions}>
         <Action
-          title="Mở Cài đặt vị trí"
+          title={t('location.open')}
           icon="settings-outline"
           onPress={() => Linking.openSettings()}
         />
         <Pressable onPress={onRetry} style={styles.retryBtn}>
           <Ionicons name="refresh-outline" size={17} color={palette.text} />
-          <Text style={styles.retryText}>Thử lại</Text>
+          <Text style={styles.retryText}>{t('common.retry')}</Text>
         </Pressable>
       </View>
     </View>

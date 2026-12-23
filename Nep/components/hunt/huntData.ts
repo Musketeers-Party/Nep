@@ -1,4 +1,5 @@
 import type Ionicons from '@expo/vector-icons/Ionicons';
+import type { TFunction } from 'i18next';
 import type { ComponentProps } from 'react';
 
 import type { Category, Coordinates, Pin } from '~/types/gems';
@@ -9,7 +10,6 @@ type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
 export interface CategoryMeta {
   label: string;
-  shortLabel: string;
   glyph: string;
   icon: IoniconName;
   color: string;
@@ -19,8 +19,7 @@ export interface CategoryMeta {
 
 export const CATEGORY_META: Record<Category, CategoryMeta> = {
   story: {
-    label: 'Lời nhắn',
-    shortLabel: 'Chữ',
+    label: 'category.story',
     glyph: 'T',
     icon: 'chatbubble-ellipses-outline',
     color: palette.pink,
@@ -28,8 +27,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     border: 'rgba(245, 76, 168, 0.45)',
   },
   scenery: {
-    label: 'Cảnh đẹp',
-    shortLabel: 'Cảnh đẹp',
+    label: 'category.scenery',
     glyph: '✦',
     icon: 'sparkles-outline',
     color: palette.cyan,
@@ -37,8 +35,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     border: 'rgba(51, 209, 235, 0.45)',
   },
   food: {
-    label: 'Ẩm thực',
-    shortLabel: 'Ẩm thực',
+    label: 'category.food',
     glyph: '☕',
     icon: 'cafe-outline',
     color: palette.gold,
@@ -46,8 +43,7 @@ export const CATEGORY_META: Record<Category, CategoryMeta> = {
     border: 'rgba(247, 202, 69, 0.45)',
   },
   other: {
-    label: 'Khác',
-    shortLabel: 'Khác',
+    label: 'category.other',
     glyph: '◈',
     icon: 'radio-outline',
     color: palette.purple,
@@ -74,7 +70,7 @@ export interface HotZone {
   isFeatured?: boolean;
 }
 
-export function buildHotZones(pins: Pin[], userCenter: Coordinates): HotZone[] {
+export function buildHotZones(pins: Pin[], userCenter: Coordinates, t: TFunction): HotZone[] {
   if (!pins.length) return [];
 
   const sorted = [...pins].sort((a, b) => a.distance_m - b.distance_m);
@@ -97,8 +93,8 @@ export function buildHotZones(pins: Pin[], userCenter: Coordinates): HotZone[] {
 
     zones.push({
       id: seed.id,
-      name: primaryHint || 'Khu vực gần bạn',
-      district: seededCount > 0 ? 'Khu vực đề xuất' : 'Quanh đây',
+      name: primaryHint || t('map.area'),
+      district: t(seededCount > 0 ? 'map.recommended' : 'map.nearby'),
       center,
       pins: cluster,
       distanceM,

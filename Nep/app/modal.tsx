@@ -1,17 +1,12 @@
-import { StatusBar } from 'expo-status-bar';
-import { Platform } from 'react-native';
+import { ScrollView } from 'react-native';
 
-import { ScreenContent } from '@/components/ScreenContent';
-
-import { InternalizationExample } from '../components/InternalizationExample';
+import { LanguageDropdown } from '~/components/LanguageDropdown';
+import { palette } from '~/components/onboarding/UI';
 
 export default function Modal() {
   return (
-    <>
-      <ScreenContent path="app/modal.tsx" title="Modal">
-        <InternalizationExample />
-      </ScreenContent>
-      <StatusBar style={Platform.OS === 'ios' ? 'light' : 'auto'} />
-    </>
+    <ScrollView style={{ backgroundColor: palette.bg }} contentContainerStyle={{ padding: 18 }}>
+      <LanguageDropdown />
+    </ScrollView>
   );
 }

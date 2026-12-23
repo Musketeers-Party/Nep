@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -26,13 +27,14 @@ import { trackReportRecorded, trackVoteRecorded } from './huntTelemetry';
 import { readSavedGems, saveGemToVault } from './vaultStorage';
 
 const REPORT_REASONS: { reason: ReportInput['reason']; label: string; desc: string }[] = [
-  { reason: 'unsafe', label: 'Nguy hiểm / Vị trí không an toàn', desc: 'Khu vực cấm, nguy hiểm' },
-  { reason: 'spam', label: 'Spam / Quảng cáo', desc: 'Nội dung rác hoặc lặp lại' },
-  { reason: 'abuse', label: 'Quấy rối / Xúc phạm', desc: 'Ngôn từ thù ghét hoặc độc hại' },
-  { reason: 'other', label: 'Lý do khác', desc: 'Vi phạm quy tắc cộng đồng' },
+  { reason: 'unsafe', label: 'report.unsafe', desc: 'report.unsafeDetail' },
+  { reason: 'spam', label: 'report.spam', desc: 'report.spamDetail' },
+  { reason: 'abuse', label: 'report.abuse', desc: 'report.abuseDetail' },
+  { reason: 'other', label: 'report.other', desc: 'report.otherDetail' },
 ];
 
 export function UnlockedGemScreen() {
+  const { t } = useTranslation();
   const showAlert = useAppAlert();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -82,10 +84,10 @@ export function UnlockedGemScreen() {
     return (
       <SafeAreaView style={styles.emptySafe}>
         <Ionicons name="lock-closed-outline" size={34} color={palette.pink} />
-        <Text style={styles.emptyTitle}>Gem chưa được mở khóa</Text>
-        <Text style={styles.emptySub}>Hãy đến gần Gem trong bán kính cho phép để mở khóa.</Text>
+        <Text style={styles.emptyTitle}>{t('unlocked.locked')}</Text>
+        <Text style={styles.emptySub}>{t('unlocked.approach')}</Text>
         <View style={styles.emptyBtn}>
-          <Action title="Về bản đồ" onPress={() => router.replace('/(drawer)/(tabs)')} />
+          <Action title={t('common.map')} onPress={() => router.replace('/(drawer)/(tabs)')} />
         </View>
       </SafeAreaView>
     );
@@ -136,13 +138,18 @@ export function UnlockedGemScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable
+          accessibilityLabel={t('alerts.actions.close')}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(drawer)/(tabs)'))}
           style={styles.headerBtn}
           hitSlop={8}>
           <Ionicons name="close" size={20} color={palette.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Gem đã mở khóa</Text>
-        <Pressable onPress={() => setShowReport(true)} style={styles.headerBtn} hitSlop={8}>
+        <Text style={styles.headerTitle}>{t('unlocked.title')}</Text>
+        <Pressable
+          accessibilityLabel={t('unlocked.report')}
+          onPress={() => setShowReport(true)}
+          style={styles.headerBtn}
+          hitSlop={8}>
           <Ionicons name="ellipsis-horizontal" size={18} color={palette.text} />
         </Pressable>
       </View>
@@ -153,13 +160,13 @@ export function UnlockedGemScreen() {
           <View style={styles.cardTopRow}>
             <View style={[styles.catBadge, { backgroundColor: meta.bg, borderColor: meta.border }]}>
               <Text style={[styles.catBadgeText, { color: meta.color }]}>
-                {meta.glyph} {meta.label}
+                {meta.glyph} {t(meta.label)}
               </Text>
             </View>
             <View style={styles.hintRow}>
               <Ionicons name="location-outline" size={13} color={palette.muted} />
               <Text numberOfLines={1} style={styles.hintText}>
-                {detail.hint || 'Góc bí ẩn'}
+                {detail.hint || t('common.unknownSpot')}
               </Text>
             </View>
           </View>
@@ -180,9 +187,9 @@ export function UnlockedGemScreen() {
             </View>
             <View>
               <Text style={styles.authorName}>
-                {detail.seeded ? 'Gem chính chủ Nép' : 'Một người lạ'}
+                {detail.seeded ? t('common.official') : t('unlocked.stranger')}
               </Text>
-              <Text style={styles.authorSub}>Ẩn danh theo tọa độ</Text>
+              <Text style={styles.authorSub}>{t('unlocked.anonymous')}</Text>
             </View>
           </View>
 
@@ -201,8 +208,8 @@ export function UnlockedGemScreen() {
 
         {/* Good / Trap Vote Section (Figma Screen 5 & 6) */}
         <View style={styles.voteSection}>
-          <Text style={styles.voteTitle}>Lời nhắn này thế nào?</Text>
-          <Text style={styles.voteSub}>Đánh giá của bạn quyết định Gem sống lâu hay tan biến.</Text>
+          <Text style={styles.voteTitle}>{t('unlocked.vote')}</Text>
+          <Text style={styles.voteSub}>{t('unlocked.voteBody')}</Text>
 
           <View style={styles.voteRow}>
             <Pressable
@@ -218,8 +225,10 @@ export function UnlockedGemScreen() {
                     size={20}
                     color={detail.rating === 'good' ? '#4ade80' : palette.text}
                   />
-                  <Text style={styles.voteBtnTitle}>Good</Text>
-                  <Text style={styles.voteBtnDelta}>+{goodHours} giờ sống</Text>
+                  <Text style={styles.voteBtnTitle}>{t('common.good')}</Text>
+                  <Text style={styles.voteBtnDelta}>
+                    {t('unlocked.delta', { hours: `+${goodHours}` })}
+                  </Text>
                 </>
               )}
             </Pressable>
@@ -233,8 +242,10 @@ export function UnlockedGemScreen() {
                 size={20}
                 color={detail.rating === 'trap' ? '#f87171' : palette.text}
               />
-              <Text style={styles.voteBtnTitle}>Trap</Text>
-              <Text style={styles.voteBtnDelta}>-{trapHours} giờ sống</Text>
+              <Text style={styles.voteBtnTitle}>{t('common.trap')}</Text>
+              <Text style={styles.voteBtnDelta}>
+                {t('unlocked.delta', { hours: `−${trapHours}` })}
+              </Text>
             </Pressable>
           </View>
 
@@ -248,8 +259,8 @@ export function UnlockedGemScreen() {
               <Text
                 style={[styles.votedBannerText, detail.rating === 'trap' && { color: '#fca5a5' }]}>
                 {detail.rating === 'good'
-                  ? `Bạn đã tiếp sức thêm ${goodHours} giờ cho Gem này`
-                  : `Đã ghi nhận Trap (-${trapHours} giờ sống)`}
+                  ? t('unlocked.good', { hours: goodHours })
+                  : t('unlocked.trap', { hours: trapHours })}
               </Text>
             </View>
           )}
@@ -264,13 +275,13 @@ export function UnlockedGemScreen() {
               color={saved ? palette.pinkText : palette.text}
             />
             <Text style={styles.vaultBtnText}>
-              {saved ? 'Đã lưu vào Kho Gem' : 'Lưu vào Kho Gem'}
+              {saved ? t('unlocked.saved') : t('unlocked.save')}
             </Text>
           </Pressable>
 
           <Pressable onPress={() => setShowReport(true)} style={styles.reportBtn}>
             <Ionicons name="flag-outline" size={16} color="#f87171" />
-            <Text style={styles.reportBtnText}>Báo cáo</Text>
+            <Text style={styles.reportBtnText}>{t('unlocked.report')}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -283,8 +294,8 @@ export function UnlockedGemScreen() {
         onRequestClose={() => setShowReport(false)}>
         <Pressable style={styles.modalBackdrop} onPress={() => setShowReport(false)}>
           <Pressable style={styles.reportSheet} onPress={() => undefined}>
-            <Text style={styles.reportTitle}>Báo cáo Gem</Text>
-            <Text style={styles.reportSub}>Chọn lý do để đội ngũ kiểm duyệt xử lý.</Text>
+            <Text style={styles.reportTitle}>{t('report.title')}</Text>
+            <Text style={styles.reportSub}>{t('report.body')}</Text>
 
             <View style={styles.reasonList}>
               {REPORT_REASONS.map((item) => (
@@ -294,15 +305,19 @@ export function UnlockedGemScreen() {
                   onPress={() => void handleReport(item.reason)}
                   style={styles.reasonRow}>
                   <View style={styles.reasonBody}>
-                    <Text style={styles.reasonLabel}>{item.label}</Text>
-                    <Text style={styles.reasonDesc}>{item.desc}</Text>
+                    <Text style={styles.reasonLabel}>{t(item.label)}</Text>
+                    <Text style={styles.reasonDesc}>{t(item.desc)}</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={palette.muted} />
                 </Pressable>
               ))}
             </View>
 
-            <Action title="Đóng" kind="link" onPress={() => setShowReport(false)} />
+            <Action
+              title={t('alerts.actions.close')}
+              kind="link"
+              onPress={() => setShowReport(false)}
+            />
           </Pressable>
         </Pressable>
       </Modal>
