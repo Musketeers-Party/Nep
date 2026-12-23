@@ -32,6 +32,10 @@ function RootStack() {
         <Stack.Screen name="(drawer)" />
         <Stack.Screen name="hunt" />
         <Stack.Screen
+          name="premium"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen
           name="modal"
           options={{ title: t('nav.modal'), headerShown: true, presentation: 'modal' }}
         />

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,11 +8,14 @@ import { DEFAULT_POLICY } from '~/components/hunt/geo';
 import { LanguageDropdown } from '~/components/LanguageDropdown';
 import { ResetOnboardingButton } from '~/components/onboarding/ResetOnboardingButton';
 import { AmbientGlow, palette } from '~/components/onboarding/UI';
+import { PremiumBadge, PremiumBanner } from '~/components/premium/PremiumUI';
 import { useAppSelector } from '~/store/store';
 
 export default function ProfileTab() {
   const { t } = useTranslation();
+  const router = useRouter();
   const profile = useAppSelector((s) => s.nep.profile);
+  const pass = useAppSelector((s) => s.nep.pass);
   const policy = useAppSelector((s) => s.nep.policy) ?? DEFAULT_POLICY;
   const unlockedCount = useAppSelector((s) => Object.keys(s.nep.unlockedById).length);
 
@@ -27,9 +31,12 @@ export default function ProfileTab() {
           </View>
           <View style={styles.profileMeta}>
             <Text style={styles.nickname}>{profile?.username || t('profile.anonymous')}</Text>
+            {pass?.plan === 'pro' && <PremiumBadge />}
             <Text style={styles.sub}>{t('profile.unlocked', { count: unlockedCount })}</Text>
           </View>
         </View>
+
+        <PremiumBanner pass={pass} onPress={() => router.push('/premium')} />
 
         <View style={styles.policyCard}>
           <Text style={styles.sectionTitle}>{t('profile.rules')}</Text>

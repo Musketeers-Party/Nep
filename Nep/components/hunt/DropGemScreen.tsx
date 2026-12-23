@@ -385,8 +385,9 @@ export function DropGemScreen() {
 
             <Pressable
               onPress={() => {
+                // Without Pro, open the Premium screen that explains the 7-day option.
                 if (hasPro) setTtl('7d');
-                else setError({ key: 'drop.premiumOnly' });
+                else router.push('/premium');
               }}
               style={[styles.ttlCard, ttl === '7d' && styles.ttlCardActive]}>
               <View style={styles.ttlHeaderRow}>
