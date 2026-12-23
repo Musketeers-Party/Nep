@@ -7,8 +7,5 @@ overrides:
   'eslint-plugin-import@2.32.0>eslint:peer': '^10.0.0'
   'eslint-plugin-react@7.37.5>eslint:peer': '^10.0.0'
   'glob@13': '14.0.9'
+  # Only Expo's web font loader imports this. Restore it if web is enabled.
   'expo-font@56.0.7>fontfaceobserver': '-'
-
-# Remove with the override above when expo-font uses document.fonts (SDK 58).
-patchedDependencies:
-  expo-font@56.0.7: patches/expo-font@56.0.7.patch
