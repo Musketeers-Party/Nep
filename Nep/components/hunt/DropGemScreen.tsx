@@ -379,8 +379,9 @@ export function DropGemScreen() {
 
             <Pressable
               onPress={() => {
+                // Without Pro, open the Premium screen that explains the 7-day option.
                 if (hasPro) setTtl('7d');
-                else setErrorText('Thời hạn 7 ngày dành cho tài khoản Nép Premium.');
+                else router.push('/premium');
               }}
               style={[styles.ttlCard, ttl === '7d' && styles.ttlCardActive]}>
               <View style={styles.ttlHeaderRow}>

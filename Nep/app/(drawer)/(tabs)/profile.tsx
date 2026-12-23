@@ -1,14 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DEFAULT_POLICY } from '~/components/hunt/geo';
 import { ResetOnboardingButton } from '~/components/onboarding/ResetOnboardingButton';
 import { AmbientGlow, palette } from '~/components/onboarding/UI';
+import { PremiumBadge, PremiumBanner } from '~/components/premium/PremiumUI';
 import { useAppSelector } from '~/store/store';
 
 export default function ProfileTab() {
+  const router = useRouter();
   const profile = useAppSelector((s) => s.nep.profile);
+  const pass = useAppSelector((s) => s.nep.pass);
   const policy = useAppSelector((s) => s.nep.policy) ?? DEFAULT_POLICY;
   const unlockedCount = useAppSelector((s) => Object.keys(s.nep.unlockedById).length);
 
@@ -24,9 +28,12 @@ export default function ProfileTab() {
           </View>
           <View style={styles.profileMeta}>
             <Text style={styles.nickname}>{profile?.username || 'Người khám phá ẩn danh'}</Text>
+            {pass?.plan === 'pro' && <PremiumBadge />}
             <Text style={styles.sub}>Đã mở khóa {unlockedCount} Gem trong phiên</Text>
           </View>
         </View>
+
+        <PremiumBanner pass={pass} onPress={() => router.push('/premium')} />
 
         <View style={styles.policyCard}>
           <Text style={styles.sectionTitle}>Quy tắc săn Gem hiện tại</Text>
