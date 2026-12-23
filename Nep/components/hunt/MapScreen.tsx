@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BOTTOM_TAB_BAR_HEIGHT, MAP_BOTTOM_TAB_BAR_GAP } from '~/components/bottomTabBarMetrics';
+import { BOTTOM_TAB_BAR_GAP, BOTTOM_TAB_BAR_HEIGHT } from '~/components/bottomTabBarMetrics';
 import { Action, palette } from '~/components/onboarding/UI';
 import { loadNearby } from '~/store/gems';
 import { loadPolicy } from '~/store/policy';
@@ -49,7 +49,7 @@ export function MapScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { bottom } = useSafeAreaInsets();
-  const tabBarClearance = bottom + MAP_BOTTOM_TAB_BAR_GAP + BOTTOM_TAB_BAR_HEIGHT;
+  const tabBarClearance = bottom + BOTTOM_TAB_BAR_GAP + BOTTOM_TAB_BAR_HEIGHT;
   const {
     fix,
     status: locStatus,
@@ -200,6 +200,8 @@ export function MapScreen() {
           setShowZoneSheet(true);
         }}
       />
+
+      <View pointerEvents="none" style={[styles.systemNavBackdrop, { height: bottom }]} />
 
       {/* Top Overlay: Search + Filter Chips + Policy Banner */}
       <SafeAreaView edges={['top']} pointerEvents="box-none" style={styles.topOverlay}>
@@ -499,6 +501,13 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: palette.bg,
+  },
+  systemNavBackdrop: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: palette.panel,
   },
   topOverlay: {
     position: 'absolute',

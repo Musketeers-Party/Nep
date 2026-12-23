@@ -4,11 +4,7 @@ import { Tabs, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  BOTTOM_TAB_BAR_GAP,
-  BOTTOM_TAB_BAR_HEIGHT,
-  MAP_BOTTOM_TAB_BAR_GAP,
-} from '~/components/bottomTabBarMetrics';
+import { BOTTOM_TAB_BAR_GAP, BOTTOM_TAB_BAR_HEIGHT } from '~/components/bottomTabBarMetrics';
 import { palette } from '~/components/onboarding/UI';
 
 export default function TabLayout() {
@@ -29,11 +25,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Bản đồ',
-          tabBarStyle: [
-            styles.tabBar,
-            styles.floatingTabBar,
-            { marginBottom: bottom + MAP_BOTTOM_TAB_BAR_GAP },
-          ],
+          tabBarStyle: [...tabBarStyle, styles.floatingTabBar],
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'map' : 'map-outline'} size={21} color={color} />
           ),
@@ -95,7 +87,7 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: '#110b20',
+    backgroundColor: palette.bg,
     borderColor: palette.border,
     borderWidth: 1,
     borderRadius: 26,
@@ -105,6 +97,7 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   floatingTabBar: {
+    backgroundColor: palette.panel,
     position: 'absolute',
     bottom: 0,
     left: 0,
@@ -129,6 +122,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#110b20',
+    borderColor: palette.bg,
   },
 });
