@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -18,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { uuidv7 } from 'uuidv7';
 
-import { AmbientGlow, palette } from '~/components/onboarding/UI';
+import { AmbientGlow, CrownIcon, palette } from '~/components/onboarding/UI';
 import { refresh } from '~/store/nep';
 import { checkout, loadPass } from '~/store/passes';
 import { useAppDispatch, useAppSelector } from '~/store/store';
@@ -231,9 +230,7 @@ export function PremiumScreen() {
             <>
               <PremiumButton
                 title={t('premium.upgrade')}
-                icon={
-                  <MaterialCommunityIcons name="crown-outline" size={21} color={palette.text} />
-                }
+                icon={<CrownIcon size={21} color={palette.text} />}
                 busy={busy}
                 onPress={() => void upgrade()}
               />

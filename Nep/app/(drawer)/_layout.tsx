@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Drawer } from 'expo-router/drawer';
 
 import { palette } from '~/components/onboarding/UI';
@@ -25,9 +25,7 @@ const DrawerLayout = () => {
           headerTitle: 'Nép',
           drawerLabel: t('nav.hunt'),
           sceneStyle: { backgroundColor: palette.bg },
-          drawerIcon: ({ size, color }) => (
-            <MaterialIcons name="explore" size={size} color={color} />
-          ),
+          drawerIcon: ({ size, color }) => <Ionicons name="compass" size={size} color={color} />,
         }}
       />
     </Drawer>

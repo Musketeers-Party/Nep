@@ -58,9 +58,13 @@ jobs:
           mv app.tmp app.json
           pnpm exec expo prebuild --platform android --no-install --template expo-template-bare-minimum@sdk-56
           cd android
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=2
+          ./gradlew :app:assembleRelease -PnepSplitApks --no-daemon --max-workers=2
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          mv app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/dist/Nep-${GITHUB_REF_NAME}.apk"
+          cd app/build/outputs/apk/release
+          mv app-universal-release.apk "$GITHUB_WORKSPACE/dist/Nep-${GITHUB_REF_NAME}.apk"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            mv "app-${abi}-release.apk" "$GITHUB_WORKSPACE/dist/Nep-${GITHUB_REF_NAME}-${abi}.apk"
+          done
 
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2

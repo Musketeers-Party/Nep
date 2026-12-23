@@ -22,10 +22,24 @@ export function sameArea(a: Coordinates, b: Coordinates) {
   return Math.hypot(a.latitude - b.latitude, east) * metersPerDegree <= GemLimits.nearbyReuseMeters;
 }
 
+// Keep this order stable: existing compact snapshots have no field names.
+function packPin({ id, latitude, longitude, category, hint, distance_m, expires_at, seeded }: Pin) {
+  return [id, latitude, longitude, category, hint, distance_m, expires_at, seeded] as const;
+}
+
+type StoredPin = Pin | ReturnType<typeof packPin>;
+
+function unpackPin(pin: StoredPin): Pin {
+  if (!Array.isArray(pin)) return pin as Pin; // Legacy snapshots and API responses use objects.
+  const [id, latitude, longitude, category, hint, distance_m, expires_at, seeded] = pin;
+  return { id, latitude, longitude, category, hint, distance_m, expires_at, seeded };
+}
+
 // Only map fields may cross the storage boundary, even if the server adds detail fields.
-export function mapPins(pins: Pin[], now: number): Pin[] {
+export function mapPins(pins: StoredPin[], now: number): Pin[] {
   const result: Pin[] = [];
-  for (const pin of pins) {
+  for (const item of pins) {
+    const pin = unpackPin(item);
     if (!validCenter(pin)) continue;
     const { id, latitude, longitude, category, hint, distance_m, expires_at, seeded } = pin;
     if (
@@ -50,7 +64,7 @@ export function mapPins(pins: Pin[], now: number): Pin[] {
 export async function readNearby(account: string): Promise<NearbySnapshot | null> {
   const raw = await AsyncStorage.getItem(cacheKey(account)).catch(() => null);
   if (!raw) return null;
-  let snapshot: NearbySnapshot;
+  let snapshot: Omit<NearbySnapshot, 'pins'> & { pins: StoredPin[] };
   try {
     snapshot = JSON.parse(raw);
   } catch {
@@ -70,7 +84,9 @@ export async function readNearby(account: string): Promise<NearbySnapshot | null
   };
 }
 
-export function saveNearby(account: string, snapshot: NearbySnapshot) {
+export function saveNearby(account: string, { center, savedAt, pins }: NearbySnapshot) {
+  const { latitude, longitude } = center;
+  const snapshot = { center: { latitude, longitude }, savedAt, pins: pins.map(packPin) };
   return AsyncStorage.setItem(cacheKey(account), JSON.stringify(snapshot));
 }
 

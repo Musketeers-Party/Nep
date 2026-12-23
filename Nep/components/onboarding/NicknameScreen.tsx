@@ -14,7 +14,16 @@ import { ApiError } from '~/utils/api';
 import { supabase } from '~/utils/supabase';
 
 import { useOnboarding } from './Onboarding';
-import { Action, AmbientGlow, BackButton, errorMessage, Page, palette, typography } from './UI';
+import {
+  Action,
+  AmbientGlow,
+  BackButton,
+  CrownIcon,
+  errorMessage,
+  Page,
+  palette,
+  typography,
+} from './UI';
 
 const colors = [
   { label: 'nickname.pink', value: '#f54ca8', gradientEnd: '#6e5cff' },
@@ -35,20 +44,6 @@ function GhostIcon({ size = 24, color = '#ffffff' }: { size?: number; color?: st
       />
       <Circle cx={9.5} cy={10.8} r={1.25} fill={color} />
       <Circle cx={14.5} cy={10.8} r={1.25} fill={color} />
-    </Svg>
-  );
-}
-
-function CrownIcon() {
-  return (
-    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M4 17L2.5 8L7.5 11.5L12 5.5L16.5 11.5L21.5 8L20 17H4Z"
-        stroke="#2c1d08"
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-      <Path d="M5 19.5H19" stroke="#2c1d08" strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }

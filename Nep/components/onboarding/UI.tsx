@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 export const palette = {
   bg: '#0b0714',
@@ -44,6 +44,20 @@ export const typography = StyleSheet.create({
   center: { textAlign: 'center' },
   label: { color: '#d7cde8', fontSize: 13.5, fontWeight: '600' },
 });
+
+export function CrownIcon({ size = 15, color = '#2c1d08' }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 17L2.5 8L7.5 11.5L12 5.5L16.5 11.5L21.5 8L20 17H4Z"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <Path d="M5 19.5H19" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
 
 export function AmbientGlow({
   color = '#a83696',

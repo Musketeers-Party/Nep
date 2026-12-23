@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { CrownIcon } from '~/components/onboarding/UI';
 import type { PassStatus } from '~/types/passes';
 
 export type PlanId = 'monthly' | 'yearly';
@@ -55,7 +55,7 @@ export function PremiumBadge() {
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.badge}>
-      <MaterialCommunityIcons name="crown-outline" size={13} color={BADGE_INK} />
+      <CrownIcon size={13} color={BADGE_INK} />
       <Text style={styles.badgeText}>PREMIUM</Text>
     </LinearGradient>
   );
@@ -78,7 +78,7 @@ export function PremiumBanner({ pass, onPress }: { pass: PassStatus | null; onPr
         end={{ x: 1, y: 1 }}
         style={styles.banner}>
         <View style={styles.bannerIcon}>
-          <MaterialCommunityIcons name="crown-outline" size={24} color="#ffffff" />
+          <CrownIcon size={24} color="#ffffff" />
         </View>
         <View style={styles.bannerBody}>
           <Text style={styles.bannerTitle}>Nép Premium</Text>
