@@ -217,6 +217,7 @@
   "map": {
     "search": "Tìm khu vực hoặc con hẻm…",
     "openRadar": "Mở Radar",
+    "reloadGps": "Tải lại GPS và bản đồ",
     "cached": "Bản đồ đã lưu · Tải lại",
     "zoomIn": "Phóng to",
     "zoomOut": "Thu nhỏ",
@@ -224,7 +225,11 @@
     "scanning": "Đang tìm Gem quanh bạn…",
     "refresh": "Làm mới bản đồ",
     "zone": "ĐIỂM SĂN GEM GẦN BẠN",
+    "nearbyBannerTitle": "GEM QUANH BẠN",
     "go": "Đến đó",
+    "view": "Xem",
+    "liveCount": "{{count}} Gem còn hạn",
+    "liveCount_plural": "{{count}} Gem còn hạn",
     "zoneBadge": "ĐIỂM SĂN GEM",
     "active": "Gem còn hạn",
     "official": "Gem của Nép",
@@ -257,6 +262,8 @@
     "distance": "Khoảng cách đến Gem",
     "rule": "Khoảng cách để mở khóa",
     "radar": "Để Radar chỉ đường",
+    "googleMaps": "Dẫn đường bằng Google Maps",
+    "googleMapsBanner": "Chế độ đi bộ · Tự động mở chỉ đường tới Gem",
     "target": "Tối đa {{radius}} m"
   },
   "radar": {

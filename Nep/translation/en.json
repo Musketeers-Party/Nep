@@ -223,6 +223,7 @@
   "map": {
     "search": "Search for an area or alley…",
     "openRadar": "Open Radar",
+    "reloadGps": "Reload GPS & map",
     "cached": "Saved map · Refresh",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -230,7 +231,11 @@
     "scanning": "Looking for nearby Gems…",
     "refresh": "Refresh map",
     "zone": "NEARBY HOT ZONE",
+    "nearbyBannerTitle": "NEARBY GEMS",
     "go": "Go",
+    "view": "View",
+    "liveCount": "{{count}} active Gem",
+    "liveCount_plural": "{{count}} active Gems",
     "zoneBadge": "HOT ZONE",
     "active": "Active Gems",
     "official": "Official Gems",
@@ -263,6 +268,8 @@
     "distance": "Distance to Gem",
     "rule": "Unlock distance",
     "radar": "Follow Radar",
+    "googleMaps": "Navigate with Google Maps",
+    "googleMapsBanner": "Walking mode · Opens directions to this Gem",
     "target": "{{radius}} m or less"
   },
   "radar": {

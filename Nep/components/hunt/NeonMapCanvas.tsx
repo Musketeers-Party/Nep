@@ -23,6 +23,7 @@ export interface NeonMapCanvasProps {
   interactive?: boolean;
   metersPerScreenWidth?: number;
   showRouteLine?: boolean;
+  unlockRadiusM?: number;
   height?: number;
   attributionBottomInset?: number;
 }
@@ -42,6 +43,7 @@ export function NeonMapCanvas({
   interactive = true,
   metersPerScreenWidth = 1_800,
   showRouteLine = false,
+  unlockRadiusM = 20,
   height,
   attributionBottomInset = 0,
 }: NeonMapCanvasProps) {
@@ -62,6 +64,7 @@ export function NeonMapCanvas({
         interactive,
         metersPerScreenWidth,
         showRouteLine,
+        unlockRadiusM,
       }),
     [
       hotZones,
@@ -72,6 +75,7 @@ export function NeonMapCanvas({
       selectedZoneId,
       showRouteLine,
       t,
+      unlockRadiusM,
       userLocation,
       viewCenter,
     ]

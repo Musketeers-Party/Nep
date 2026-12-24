@@ -19,16 +19,9 @@ import { loadNearby } from '~/store/gems';
 import { useAppDispatch, useAppSelector } from '~/store/store';
 import { Operation, RequestStatus } from '~/types/requests';
 import type { Pin } from '~/types/gems';
-import {
-  DEFAULT_POLICY,
-  formatDistance,
-  formatRemainingTime,
-  getDistanceBand,
-  haversineMeters,
-} from './geo';
+import { DEFAULT_POLICY, formatDistance, formatRemainingTime, haversineMeters } from './geo';
 import { buildHotZones, getCategoryMeta } from './huntData';
 import { EmptyHuntState } from './HuntStates';
-import { trackHuntStarted } from './huntTelemetry';
 import { useHuntLocation } from './useHuntLocation';
 
 export function DiscoveryScreen() {
@@ -154,10 +147,7 @@ export function DiscoveryScreen() {
               <Pressable
                 onPress={() => {
                   const first = featuredZone.pins[0];
-                  if (first) {
-                    trackHuntStarted(first.id, getDistanceBand(first.distance_m));
-                    router.push({ pathname: '/hunt/radar', params: { targetId: first.id } });
-                  }
+                  if (first) openPin(first);
                 }}
                 style={styles.heroCard}>
                 <LinearGradient

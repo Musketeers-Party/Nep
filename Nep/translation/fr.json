@@ -223,6 +223,7 @@
   "map": {
     "search": "Rechercher un lieu ou une rue…",
     "openRadar": "Ouvrir le radar",
+    "reloadGps": "Recharger le GPS et la carte",
     "cached": "Carte enregistrée · Actualiser",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
@@ -230,7 +231,11 @@
     "scanning": "Recherche de Gems à proximité…",
     "refresh": "Actualiser la carte",
     "zone": "ZONE ACTIVE À PROXIMITÉ",
+    "nearbyBannerTitle": "GEMS À PROXIMITÉ",
     "go": "Y aller",
+    "view": "Voir",
+    "liveCount": "{{count}} Gem actif",
+    "liveCount_plural": "{{count}} Gems actifs",
     "zoneBadge": "ZONE ACTIVE",
     "active": "Gems actifs",
     "official": "Gems officiels",
@@ -263,6 +268,8 @@
     "distance": "Distance jusqu’au Gem",
     "rule": "Distance pour l’ouvrir",
     "radar": "Suivre le radar",
+    "googleMaps": "Itinéraire Google Maps",
+    "googleMapsBanner": "Mode à pied · Ouvre l'itinéraire vers ce Gem",
     "target": "{{radius}} m ou moins"
   },
   "radar": {

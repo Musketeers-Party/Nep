@@ -16,23 +16,16 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BOTTOM_TAB_BAR_GAP, BOTTOM_TAB_BAR_HEIGHT } from '~/components/bottomTabBarMetrics';
-import { Action, palette } from '~/components/onboarding/UI';
+import { palette } from '~/components/onboarding/UI';
 import { loadNearby } from '~/store/gems';
 import { loadPolicy } from '~/store/policy';
 import { Operation, RequestStatus } from '~/types/requests';
 import { useAppDispatch, useAppSelector } from '~/store/store';
 import type { Category, Coordinates, Pin } from '~/types/gems';
-import {
-  DEFAULT_POLICY,
-  formatDistance,
-  formatRemainingTime,
-  getDistanceBand,
-  haversineMeters,
-} from './geo';
+import { DEFAULT_POLICY, formatDistance, formatRemainingTime, haversineMeters } from './geo';
 import { buildHotZones, getCategoryMeta } from './huntData';
 import { GemPickerModal } from './GemPickerModal';
 import { EmptyHuntState, LocationErrorState } from './HuntStates';
-import { trackHuntStarted } from './huntTelemetry';
 import { NeonMapCanvas } from './NeonMapCanvas';
 import { useHuntLocation } from './useHuntLocation';
 
@@ -73,8 +66,13 @@ export function MapScreen() {
   const [selectedPin, setSelectedPin] = useState<Pin | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [showZoneSheet, setShowZoneSheet] = useState(false);
+  const [sheetMode, setSheetMode] = useState<'all' | 'zone'>('all');
   const [pickerPins, setPickerPins] = useState<Pin[]>([]);
   const [emptyMinimized, setEmptyMinimized] = useState(false);
+  const [searchingPlace, setSearchingPlace] = useState(false);
+  const [placeResults, setPlaceResults] = useState<
+    { id: string; name: string; latitude: number; longitude: number }[]
+  >([]);
 
   useEffect(() => {
     void dispatch(loadPolicy()).catch(() => undefined);
@@ -111,21 +109,27 @@ export function MapScreen() {
       if (activeFilter !== 'all' && activeFilter !== 'hotzone' && pin.category !== activeFilter) {
         return false;
       }
-      if (q && !pin.hint.toLowerCase().includes(q)) return false;
-      return true;
+      if (!q) return true;
+      const catLabel = t(getCategoryMeta(pin.category).label).toLowerCase();
+      return (
+        pin.hint.toLowerCase().includes(q) ||
+        pin.category.toLowerCase().includes(q) ||
+        catLabel.includes(q)
+      );
     });
-  }, [activeFilter, livePinsWithDistance, searchQuery]);
+  }, [activeFilter, livePinsWithDistance, searchQuery, t]);
 
   const hotZones = useMemo(
     () => buildHotZones(filteredPins, userCoord ?? effectiveCenter, t),
     [effectiveCenter, filteredPins, userCoord, t]
   );
 
-  const nearestZone = hotZones[0] ?? null;
-  const nearestPin = useMemo(
-    () => [...filteredPins].sort((a, b) => a.distance_m - b.distance_m)[0] ?? null,
+  const sortedFilteredPins = useMemo(
+    () => [...filteredPins].sort((a, b) => a.distance_m - b.distance_m),
     [filteredPins]
   );
+
+  const nearestZone = hotZones[0] ?? null;
 
   function openPin(pin: Pin) {
     if (unlockedById[pin.id]) {
@@ -152,21 +156,82 @@ export function MapScreen() {
     openPin(pin);
   }
 
-  function startRadarForPin(pin: Pin | null) {
-    if (pin) {
-      trackHuntStarted(pin.id, getDistanceBand(pin.distance_m));
-      router.push({ pathname: '/hunt/radar', params: { targetId: pin.id } });
-    } else {
-      router.push('/hunt/radar');
-    }
-  }
-
   function handleRecenter() {
     if (userCoord) {
       setViewCenter(userCoord);
       setZoomMeters(1_600);
       void dispatch(loadNearby(userCoord, { force: true })).catch(() => undefined);
     }
+  }
+
+  function handleReloadGpsMap() {
+    retryLocation();
+    if (userCoord) {
+      setViewCenter(userCoord);
+      void dispatch(loadNearby(userCoord, { force: true })).catch(() => undefined);
+    }
+  }
+
+  async function handleSearchSubmit() {
+    const q = searchQuery.trim();
+    if (!q) {
+      setPlaceResults([]);
+      return;
+    }
+    setSearchingPlace(true);
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=vn&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url, {
+        headers: { 'Accept-Language': 'vi,en', 'User-Agent': 'NepApp/1.0' },
+      });
+      const json = (await res.json()) as {
+        place_id: number;
+        display_name: string;
+        lat: string;
+        lon: string;
+      }[];
+      const mapped = (Array.isArray(json) ? json : [])
+        .map((item) => ({
+          id: String(item.place_id),
+          name: item.display_name,
+          latitude: Number.parseFloat(item.lat),
+          longitude: Number.parseFloat(item.lon),
+        }))
+        .filter((item) => Number.isFinite(item.latitude) && Number.isFinite(item.longitude));
+
+      if (mapped.length > 0) {
+        setPlaceResults(mapped);
+      } else {
+        setPlaceResults([]);
+        if (sortedFilteredPins[0]) {
+          setViewCenter({
+            latitude: sortedFilteredPins[0].latitude,
+            longitude: sortedFilteredPins[0].longitude,
+          });
+          setZoomMeters(700);
+        }
+      }
+    } catch {
+      setPlaceResults([]);
+      if (sortedFilteredPins[0]) {
+        setViewCenter({
+          latitude: sortedFilteredPins[0].latitude,
+          longitude: sortedFilteredPins[0].longitude,
+        });
+        setZoomMeters(700);
+      }
+    } finally {
+      setSearchingPlace(false);
+    }
+  }
+
+  function handleSelectPlace(place: { latitude: number; longitude: number }) {
+    const next = { latitude: place.latitude, longitude: place.longitude };
+    setPlaceResults([]);
+    setSearchQuery('');
+    setViewCenter(next);
+    setZoomMeters(1_200);
+    void dispatch(loadNearby(next, { force: true })).catch(() => undefined);
   }
 
   if (locStatus === 'denied' || locStatus === 'services_disabled' || locStatus === 'error') {
@@ -188,6 +253,7 @@ export function MapScreen() {
         selectedZoneId={highlightZone?.id ?? null}
         metersPerScreenWidth={zoomMeters}
         showRouteLine={Boolean(selectedPin)}
+        unlockRadiusM={policy.unlock_radius_m}
         onPanBy={(dLat, dLon) =>
           setViewCenter((prev) => {
             const base = prev ?? effectiveCenter;
@@ -199,6 +265,7 @@ export function MapScreen() {
         onSelectZone={(zone) => {
           setSelectedZoneId(zone.id);
           setViewCenter(zone.center);
+          setSheetMode('zone');
           setShowZoneSheet(true);
         }}
       />
@@ -209,10 +276,20 @@ export function MapScreen() {
       <SafeAreaView edges={['top']} pointerEvents="box-none" style={styles.topOverlay}>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <Ionicons name="search-outline" size={18} color={palette.muted} />
+            <Pressable onPress={() => void handleSearchSubmit()} hitSlop={8}>
+              {searchingPlace ? (
+                <ActivityIndicator size="small" color={palette.pink} />
+              ) : (
+                <Ionicons name="search-outline" size={18} color={palette.muted} />
+              )}
+            </Pressable>
             <TextInput
               value={searchQuery}
-              onChangeText={setSearchQuery}
+              onChangeText={(text) => {
+                setSearchQuery(text);
+                if (!text.trim()) setPlaceResults([]);
+              }}
+              onSubmitEditing={() => void handleSearchSubmit()}
               placeholder={t('map.search')}
               placeholderTextColor={palette.subtle}
               style={styles.searchInput}
@@ -221,19 +298,38 @@ export function MapScreen() {
             {searchQuery.length > 0 && (
               <Pressable
                 accessibilityLabel={t('empty.clearSearch')}
-                onPress={() => setSearchQuery('')}
+                onPress={() => {
+                  setSearchQuery('');
+                  setPlaceResults([]);
+                }}
                 hitSlop={8}>
                 <Ionicons name="close-circle" size={18} color={palette.muted} />
               </Pressable>
             )}
           </View>
           <Pressable
-            onPress={() => router.push('/hunt/radar')}
-            accessibilityLabel={t('map.openRadar')}
+            onPress={handleReloadGpsMap}
+            accessibilityLabel={t('map.reloadGps')}
             style={styles.iconPill}>
-            <Ionicons name="radio-outline" size={20} color={palette.text} />
+            <Ionicons name="refresh-outline" size={20} color={palette.text} />
           </Pressable>
         </View>
+
+        {placeResults.length > 0 && (
+          <View style={styles.searchDropdown}>
+            {placeResults.map((place) => (
+              <Pressable
+                key={place.id}
+                onPress={() => handleSelectPlace(place)}
+                style={styles.searchResultRow}>
+                <Ionicons name="location-outline" size={16} color={palette.pinkText} />
+                <Text numberOfLines={2} style={styles.searchResultText}>
+                  {place.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
 
         <ScrollView
           horizontal
@@ -345,46 +441,38 @@ export function MapScreen() {
               onMinimize={() => setEmptyMinimized(true)}
             />
           )
-        ) : highlightZone ? (
-          <Pressable
-            onPress={() => {
-              setSelectedZoneId(highlightZone.id);
-              setShowZoneSheet(true);
-            }}
-            style={styles.hotZoneCard}>
+        ) : sortedFilteredPins.length > 0 ? (
+          <View style={styles.hotZoneCard}>
             <View style={styles.hotZoneLeft}>
               <View style={styles.hotZoneBadgeRow}>
                 <View style={styles.hotZoneIconCircle}>
                   <Ionicons name="flame" size={16} color={palette.pink} />
                 </View>
                 <View style={styles.hotZoneMeta}>
-                  <Text style={styles.hotZoneEyebrow}>{t('map.zone')}</Text>
-                  <Text numberOfLines={1} style={styles.hotZoneTitle}>
-                    {highlightZone.name}
-                  </Text>
-                  <Text style={styles.hotZoneSub}>
-                    {t('map.activeCount', {
-                      count: highlightZone.pins.length,
-                      distance: formatDistance(highlightZone.distanceM),
-                    })}
+                  <Text style={styles.hotZoneEyebrow}>{t('map.nearbyBannerTitle')}</Text>
+                  <Text style={styles.hotZoneTitle}>
+                    {t('map.liveCount', { count: sortedFilteredPins.length })}
                   </Text>
                 </View>
               </View>
             </View>
 
             <Pressable
-              onPress={() => startRadarForPin(highlightZone.pins[0] ?? nearestPin)}
+              onPress={() => {
+                setSheetMode('all');
+                setShowZoneSheet(true);
+              }}
               style={styles.goButtonWrap}>
               <LinearGradient
                 colors={[palette.pink, palette.purple]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.goButton}>
-                <Ionicons name="navigate" size={14} color={palette.text} />
-                <Text style={styles.goButtonText}>{t('map.go')}</Text>
+                <Ionicons name="eye-outline" size={15} color={palette.text} />
+                <Text style={styles.goButtonText}>{t('map.view')}</Text>
               </LinearGradient>
             </Pressable>
-          </Pressable>
+          </View>
         ) : null}
       </View>
 
@@ -400,107 +488,119 @@ export function MapScreen() {
         }}
       />
 
-      {/* Hot Zone Detail Bottom Sheet Modal (Figma Screen 2) */}
+      {/* Gem List / Hot Zone Bottom Sheet Modal */}
       <Modal
-        visible={showZoneSheet && Boolean(highlightZone)}
+        visible={
+          showZoneSheet &&
+          (sheetMode === 'all' ? sortedFilteredPins.length > 0 : Boolean(highlightZone))
+        }
         transparent
         animationType="slide"
         onRequestClose={() => setShowZoneSheet(false)}>
         <Pressable style={styles.modalBackdrop} onPress={() => setShowZoneSheet(false)}>
           <Pressable style={styles.sheet} onPress={() => undefined}>
-            {highlightZone && (
-              <>
-                <View style={styles.sheetHandle} />
-                <View style={styles.sheetHeader}>
-                  <View style={styles.sheetBadge}>
-                    <Ionicons name="flame" size={12} color={palette.pink} />
-                    <Text style={styles.sheetBadgeText}>{t('map.zoneBadge')}</Text>
-                  </View>
-                  <Pressable
-                    accessibilityLabel={t('alerts.actions.close')}
-                    onPress={() => setShowZoneSheet(false)}
-                    hitSlop={10}>
-                    <Ionicons name="close" size={22} color={palette.muted} />
-                  </Pressable>
-                </View>
+            {(() => {
+              const isZoneSheet = sheetMode === 'zone' && highlightZone;
+              const sheetPins = isZoneSheet
+                ? [...highlightZone.pins].sort((a, b) => a.distance_m - b.distance_m)
+                : sortedFilteredPins;
+              const sheetSeededCount = sheetPins.filter((p) => p.seeded).length;
 
-                <Text style={styles.sheetTitle}>{highlightZone.name}</Text>
-                <Text style={styles.sheetSub}>
-                  {t('map.walk', {
-                    district: highlightZone.district,
-                    distance: formatDistance(highlightZone.distanceM),
-                    minutes: Math.max(1, Math.round(highlightZone.distanceM / 75)),
-                  })}
-                </Text>
-
-                <View style={styles.statsRow}>
-                  <View style={styles.statBox}>
-                    <Text style={styles.statValue}>{highlightZone.pins.length}</Text>
-                    <Text style={styles.statLabel}>{t('map.active')}</Text>
+              return (
+                <>
+                  <View style={styles.sheetHandle} />
+                  <View style={styles.sheetHeader}>
+                    <View style={styles.sheetBadge}>
+                      <Ionicons name="flame" size={12} color={palette.pink} />
+                      <Text style={styles.sheetBadgeText}>
+                        {isZoneSheet ? t('map.zoneBadge') : t('map.nearbyBannerTitle')}
+                      </Text>
+                    </View>
+                    <Pressable
+                      accessibilityLabel={t('alerts.actions.close')}
+                      onPress={() => setShowZoneSheet(false)}
+                      hitSlop={10}>
+                      <Ionicons name="close" size={22} color={palette.muted} />
+                    </Pressable>
                   </View>
-                  <View style={styles.statBox}>
-                    <Text style={[styles.statValue, { color: palette.gold }]}>
-                      {highlightZone.seededCount}
+
+                  <Text style={styles.sheetTitle}>
+                    {isZoneSheet
+                      ? highlightZone.name
+                      : t('map.liveCount', { count: sheetPins.length })}
+                  </Text>
+                  {isZoneSheet ? (
+                    <Text style={styles.sheetSub}>
+                      {t('map.walk', {
+                        district: highlightZone.district,
+                        distance: formatDistance(highlightZone.distanceM),
+                        minutes: Math.max(1, Math.round(highlightZone.distanceM / 75)),
+                      })}
                     </Text>
-                    <Text style={styles.statLabel}>{t('map.official')}</Text>
-                  </View>
-                  <View style={styles.statBox}>
-                    <Text style={[styles.statValue, { color: palette.cyan }]}>
-                      ≤{policy.unlock_radius_m}m
-                    </Text>
-                    <Text style={styles.statLabel}>{t('map.radius')}</Text>
-                  </View>
-                </View>
+                  ) : (
+                    <Text style={styles.sheetSub}>{t('discovery.within')}</Text>
+                  )}
 
-                <Text style={styles.sectionLabel}>{t('map.featured')}</Text>
-                <ScrollView style={styles.zoneGemList} showsVerticalScrollIndicator={false}>
-                  {highlightZone.pins.slice(0, 5).map((pin) => {
-                    const meta = getCategoryMeta(pin.category);
-                    const unlocked = Boolean(unlockedById[pin.id]);
-                    return (
-                      <Pressable
-                        key={pin.id}
-                        onPress={() => {
-                          setShowZoneSheet(false);
-                          openPin(pin);
-                        }}
-                        style={styles.zoneGemRow}>
-                        <View
-                          style={[
-                            styles.zoneGemIcon,
-                            { backgroundColor: meta.bg, borderColor: meta.border },
-                          ]}>
-                          <Ionicons
-                            name={unlocked ? 'lock-open-outline' : 'lock-closed-outline'}
-                            size={16}
-                            color={meta.color}
-                          />
-                        </View>
-                        <View style={styles.zoneGemInfo}>
-                          <Text numberOfLines={1} style={styles.zoneGemHint}>
-                            {pin.hint || t('common.unknownMessage')}
-                          </Text>
-                          <Text style={styles.zoneGemMeta}>
-                            {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
-                            {pin.seeded ? ` · ${t('common.official')}` : ''}
-                          </Text>
-                        </View>
-                        <Text style={styles.zoneGemDist}>{formatDistance(pin.distance_m)}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
+                  <View style={styles.statsRow}>
+                    <View style={styles.statBox}>
+                      <Text style={styles.statValue}>{sheetPins.length}</Text>
+                      <Text style={styles.statLabel}>{t('map.active')}</Text>
+                    </View>
+                    <View style={styles.statBox}>
+                      <Text style={[styles.statValue, { color: palette.gold }]}>
+                        {sheetSeededCount}
+                      </Text>
+                      <Text style={styles.statLabel}>{t('map.official')}</Text>
+                    </View>
+                    <View style={styles.statBox}>
+                      <Text style={[styles.statValue, { color: palette.cyan }]}>
+                        ≤{policy.unlock_radius_m}m
+                      </Text>
+                      <Text style={styles.statLabel}>{t('map.radius')}</Text>
+                    </View>
+                  </View>
 
-                <Action
-                  title={t('map.navigate')}
-                  icon="navigate-outline"
-                  onPress={() => {
-                    setShowZoneSheet(false);
-                    startRadarForPin(highlightZone.pins[0] ?? null);
-                  }}
-                />
-              </>
-            )}
+                  <Text style={styles.sectionLabel}>{t('map.featured')}</Text>
+                  <ScrollView style={styles.zoneGemList} showsVerticalScrollIndicator={false}>
+                    {sheetPins.map((pin) => {
+                      const meta = getCategoryMeta(pin.category);
+                      const unlocked = Boolean(unlockedById[pin.id]);
+                      return (
+                        <Pressable
+                          key={pin.id}
+                          onPress={() => {
+                            setShowZoneSheet(false);
+                            openPin(pin);
+                          }}
+                          style={styles.zoneGemRow}>
+                          <View
+                            style={[
+                              styles.zoneGemIcon,
+                              { backgroundColor: meta.bg, borderColor: meta.border },
+                            ]}>
+                            <Ionicons
+                              name={unlocked ? 'lock-open-outline' : 'lock-closed-outline'}
+                              size={16}
+                              color={meta.color}
+                            />
+                          </View>
+                          <View style={styles.zoneGemInfo}>
+                            <Text numberOfLines={1} style={styles.zoneGemHint}>
+                              {pin.hint || t('common.unknownMessage')}
+                            </Text>
+                            <Text style={styles.zoneGemMeta}>
+                              {t(meta.label)} · {formatRemainingTime(pin.expires_at)}
+                              {pin.seeded ? ` · ${t('common.official')}` : ''}
+                            </Text>
+                          </View>
+                          <Text style={styles.zoneGemDist}>{formatDistance(pin.distance_m)}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </>
+              );
+            })()}
           </Pressable>
         </Pressable>
       </Modal>
@@ -587,6 +687,28 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: palette.text,
+  },
+  searchDropdown: {
+    borderRadius: 16,
+    backgroundColor: 'rgba(18, 13, 33, 0.96)',
+    borderWidth: 1,
+    borderColor: palette.border,
+    overflow: 'hidden',
+  },
+  searchResultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  searchResultText: {
+    flex: 1,
+    color: palette.text,
+    fontSize: 13,
+    lineHeight: 18,
   },
   statusPills: {
     flexDirection: 'row',
