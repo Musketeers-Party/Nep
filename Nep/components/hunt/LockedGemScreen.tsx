@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -140,14 +141,26 @@ export function LockedGemScreen() {
               onPress={() => router.replace(`/hunt/unlock/${pin.id}`)}
             />
           ) : (
-            <Action
-              title={t('locked.radar')}
-              icon="radio-outline"
-              onPress={() => {
-                trackHuntStarted(pin.id, getDistanceBand(distanceM));
-                router.replace({ pathname: '/hunt/radar', params: { targetId: pin.id } });
-              }}
-            />
+            <View style={styles.mapsBannerWrap}>
+              <View style={styles.mapsBannerInfo}>
+                <View style={styles.mapsIconBadge}>
+                  <Ionicons name="walk-outline" size={18} color={palette.cyan} />
+                </View>
+                <View style={styles.mapsBannerTexts}>
+                  <Text style={styles.mapsBannerTitle}>{t('locked.googleMaps')}</Text>
+                  <Text style={styles.mapsBannerSub}>{t('locked.googleMapsBanner')}</Text>
+                </View>
+              </View>
+              <Action
+                title={t('locked.googleMaps')}
+                icon="navigate-outline"
+                onPress={() => {
+                  trackHuntStarted(pin.id, getDistanceBand(distanceM));
+                  const url = `https://www.google.com/maps/dir/?api=1&destination=${pin.latitude},${pin.longitude}&travelmode=walking`;
+                  void Linking.openURL(url);
+                }}
+              />
+            </View>
           )}
           <Action title={t('common.later')} kind="link" onPress={() => router.back()} />
         </View>
@@ -318,5 +331,41 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: 4,
+  },
+  mapsBannerWrap: {
+    gap: 10,
+    borderRadius: 18,
+    backgroundColor: palette.panel,
+    borderWidth: 1,
+    borderColor: 'rgba(51, 209, 235, 0.35)',
+    padding: 12,
+  },
+  mapsBannerInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  mapsIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: 'rgba(51, 209, 235, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(51, 209, 235, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mapsBannerTexts: {
+    flex: 1,
+    gap: 2,
+  },
+  mapsBannerTitle: {
+    color: palette.text,
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  mapsBannerSub: {
+    color: palette.muted,
+    fontSize: 11.5,
   },
 });
