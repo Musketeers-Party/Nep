@@ -251,8 +251,8 @@
     "activeCount": "{{count}} active Gem · {{distance}} away",
     "activeCount_plural": "{{count}} active Gems · {{distance}} away",
     "walk": "{{district}} · {{distance}} away · about {{minutes}} min on foot",
-    "count": "{{count}} Gem",
-    "count_plural": "{{count}} Gems"
+    "count": "Cluster · {{count}} Gem",
+    "count_plural": "Cluster · {{count}} Gems"
   },
   "picker": {
     "title": "Which Gem do you want to open?",

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -73,6 +73,12 @@ export function MapScreen() {
   const [placeResults, setPlaceResults] = useState<
     { id: string; name: string; latitude: number; longitude: number }[]
   >([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setSelectedPin(null);
+    }, [])
+  );
 
   useEffect(() => {
     void dispatch(loadPolicy()).catch(() => undefined);

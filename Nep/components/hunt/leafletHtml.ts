@@ -11,6 +11,7 @@ export interface MapBridgePayload {
   zoom: number;
   interactive: boolean;
   showRouteLine: boolean;
+  unlockRadiusM: number;
   selectedPinId: string | null;
   selectedZoneId: string | null;
   pins: {
@@ -83,6 +84,7 @@ export function buildMapPayload({
     zoom: metersToZoom(metersPerScreenWidth),
     interactive,
     showRouteLine,
+    unlockRadiusM,
     selectedPinId: selectedPinId ?? null,
     selectedZoneId: selectedZoneId ?? null,
     pins: pins.map((pin) => {
@@ -98,14 +100,16 @@ export function buildMapPayload({
         label: pin.hint || t(meta.label),
       };
     }),
-    hotZones: hotZones.map((zone) => ({
-      id: zone.id,
-      name: zone.name,
-      latitude: zone.center.latitude,
-      longitude: zone.center.longitude,
-      countLabel: t('map.count', { count: zone.pins.length }),
-      radius: Math.max(130, Math.min(260, 100 + zone.pins.length * 25)),
-    })),
+    hotZones: hotZones
+      .filter((zone) => zone.pins.length >= 2)
+      .map((zone) => ({
+        id: zone.id,
+        name: zone.name,
+        latitude: zone.center.latitude,
+        longitude: zone.center.longitude,
+        countLabel: t('map.count', { count: zone.pins.length }),
+        radius: Math.max(130, Math.min(260, 100 + zone.pins.length * 25)),
+      })),
   };
 }
 
@@ -193,16 +197,16 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(20, 14, 38, 0.92);
-      border: 1px solid rgba(245, 76, 168, 0.55);
-      color: #e8dcf8;
+      border: 1px solid rgba(155, 107, 255, 0.55);
+      color: #dcd3ee;
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0,0,0,0.45);
     }
     .zone-pill.selected {
-      border-color: #f54ca8;
-      background: rgba(42, 20, 58, 0.96);
+      border-color: #9b6bff;
+      background: rgba(34, 22, 62, 0.96);
     }
   </style>
 </head>
@@ -271,11 +275,11 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
         var isSel = zone.id === next.selectedZoneId;
         var zoneCircle = L.circle([zone.latitude, zone.longitude], {
           radius: zone.radius,
-          color: isSel ? '#f54ca8' : 'rgba(245, 76, 168, 0.55)',
-          weight: isSel ? 2 : 1.3,
+          color: isSel ? '#9b6bff' : 'rgba(155, 107, 255, 0.45)',
+          weight: isSel ? 1.8 : 1.2,
           dashArray: '6 6',
-          fillColor: '#f54ca8',
-          fillOpacity: isSel ? 0.18 : 0.1
+          fillColor: '#9b6bff',
+          fillOpacity: isSel ? 0.12 : 0.05
         }).addTo(layerGroup);
         zoneCircle.on('click', function () { emit({ type: 'zone_press', id: zone.id }); });
 
@@ -285,8 +289,8 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
         var pillIcon = L.divIcon({
           className: '',
           html: pill,
-          iconSize: [90, 24],
-          iconAnchor: [45, 12]
+          iconSize: [116, 24],
+          iconAnchor: [58, 12]
         });
         var edgeLat = zone.latitude - (zone.radius / 111320);
         var zm = L.marker([edgeLat, zone.longitude], { icon: pillIcon, zIndexOffset: -50 }).addTo(layerGroup);
@@ -334,6 +338,14 @@ export function buildLeafletHtml(initial: MapBridgePayload, attributionBottomIns
 
       (next.pins || []).forEach(function (pin, idx) {
         var isSel = pin.id === next.selectedPinId;
+        L.circle([pin.latitude, pin.longitude], {
+          radius: next.unlockRadiusM || 20,
+          color: pin.inRange ? '#f54ca8' : 'rgba(245, 76, 168, 0.6)',
+          weight: pin.inRange ? 2 : 1.3,
+          fillColor: '#f54ca8',
+          fillOpacity: pin.inRange ? 0.2 : 0.09,
+          interactive: false
+        }).addTo(layerGroup);
         var pinW = isSel ? 40 : 34;
         var pinH = isSel ? 46 : 39;
         var wrap = document.createElement('div');

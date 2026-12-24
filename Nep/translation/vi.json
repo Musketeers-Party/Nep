@@ -245,8 +245,8 @@
     "activeCount": "{{count}} Gem còn hạn · cách bạn {{distance}}",
     "activeCount_plural": "{{count}} Gem còn hạn · cách bạn {{distance}}",
     "walk": "{{district}} · cách bạn {{distance}} · khoảng {{minutes}} phút đi bộ",
-    "count": "{{count}} Gem",
-    "count_plural": "{{count}} Gem"
+    "count": "Cụm {{count}} Gem",
+    "count_plural": "Cụm {{count}} Gem"
   },
   "picker": {
     "title": "Bạn muốn mở Gem nào?",
