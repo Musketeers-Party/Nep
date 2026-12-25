@@ -16,7 +16,7 @@ KHOA KHOA HỌC VÀ KĨ THUẬT MÁY TÍNH
 \begin{center}
 \begin{minipage}{.77\textwidth}
 \raggedright
-{\Large\bfseries PHÁT TRIỂN ỨNG DỤNG DI ĐỘNG\par}
+{\Large\bfseries PHÁT TRIỂN ỨNG DỤNG TRÊN THIẾT BỊ DI ĐỘNG\par}
 \vspace{\baselineskip}
 \hrule
 \vspace{\baselineskip}
@@ -32,23 +32,21 @@ KHOA KHOA HỌC VÀ KĨ THUẬT MÁY TÍNH
 
 \vspace{.75cm}
 \begin{center}
-\begin{minipage}{.65\textwidth}
+\begin{minipage}{.82\textwidth}
 \fontsize{13pt}{15pt}\selectfont
-\makebox[.29\linewidth][r]{\textbf{GVHD:}}\quad \thieu{họ tên giảng viên}\\
-\makebox[.29\linewidth][r]{\textbf{Lớp:}}\quad \thieu{lớp và mã môn}\\
-\makebox[.29\linewidth][r]{\textbf{Nhóm:}}\quad Musketeers Party\\
-\makebox[.29\linewidth][r]{\textbf{SV:}}\quad Neygun\\
-\makebox[.29\linewidth]{}\quad IamPierrot\\
-\makebox[.29\linewidth]{}\quad Chun\\
-\makebox[.29\linewidth]{}\quad imumex\\
-\makebox[.29\linewidth]{}\quad A-72\\
-\makebox[.29\linewidth]{}\quad \thieu{họ tên và MSSV}
+\makebox[.24\linewidth][r]{\textbf{GVHD:}}\quad Hoàng Lê Hải Thanh\\
+\makebox[.24\linewidth][r]{\textbf{Mã môn:}}\quad CO3043\\
+\makebox[.24\linewidth][r]{\textbf{Nhóm:}}\quad Musketeers Party\\
+\makebox[.24\linewidth][r]{\textbf{SV:}}\quad Nguyễn Bùi Nguyễn -- 2412386\\
+\makebox[.24\linewidth]{}\quad Nguyễn Tấn Phát -- 2412594\\
+\makebox[.24\linewidth]{}\quad Lê Bảo Linh -- 2311849\\
+\makebox[.24\linewidth]{}\quad Nguyễn Anh Quân -- 2412898\\
+\makebox[.24\linewidth]{}\quad Lê Huỳnh Huy -- 2211190
 \end{minipage}
 \end{center}
 
 \begin{center}
-{\footnotesize TP. HCM, tháng 12 năm 2026.\\
-Bản nháp chờ bổ sung minh chứng và xác nhận của nhóm.}
+{\footnotesize TP. HCM, tháng 12 năm 2026.}
 \end{center}
 \end{titlepage}
 
@@ -60,13 +58,57 @@ Bản nháp chờ bổ sung minh chứng và xác nhận của nhóm.}
 Nhóm theo dõi công việc trên \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project}. Các hạng mục bàn giao gồm hai luồng tìm và thả Gem, kiểm tra bản Android với backend, chuẩn bị tài liệu phát hành, thu thập phản hồi và tổng hợp minh chứng.
 
 \subsection*{Phân công nhiệm vụ cá nhân}
-\begin{enumerate}[leftmargin=*,nosep]
-  \item \textbf{Neygun:} Khám phá, định vị và mở Gem. Nhật ký AI ghi nhận các mục onboarding và xử lý quyền; cần xác nhận phần săn Gem đã thực hiện.
-  \item \textbf{IamPierrot:} Backend Go/Gin. Có lịch sử đóng góp ở repo backend và mục tích hợp API; cần bổ sung PR theo hạng mục.
-  \item \textbf{Chun:} Soạn, đọc, đánh giá và báo cáo Gem. \thieu{PR và phần đã sửa hoặc kiểm tra.}
-  \item \textbf{imumex:} Phát hành, landing page, đánh giá và tổng hợp báo cáo. Có lịch sử đóng góp repo; \thieu{bằng chứng phát hành và đợt thử.}
-  \item \textbf{A-72:} Tích hợp mobile, telemetry và QA. \thieu{PR và kết quả xác minh thực tế.}
-\end{enumerate}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\singlespacing
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.06\textwidth}|>{\centering\arraybackslash}m{0.19\textwidth}|>{\centering\arraybackslash}m{0.11\textwidth}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}m{0.08\textwidth}|}
+\hline
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \multicolumn{1}{c|}{\textbf{Nhiệm vụ cá nhân}} & \textbf{\%HT} \\
+\hline
+
+1 & Nguyễn Anh Quân & 2412898 &
+\begin{itemize}[leftmargin=12pt, nosep, before=\vspace{4pt}, after=\vspace{4pt}]
+    \item Phát triển luồng săn và thả Gem (bản đồ Leaflet/OpenStreetMap, ghim 2D, vòng mở khóa 20\,m, tìm kiếm, chỉ đường đi bộ Google Maps, mở khóa, đánh giá, báo cáo và Kho Gem)
+    \item Phát triển mục Hồ sơ (đổi username, đổi mật khẩu, kiểm tra cập nhật APK)
+\end{itemize}
+& 100\% \\
+\hline
+
+2 & Nguyễn Bùi Nguyễn & 2412386 &
+\begin{itemize}[leftmargin=12pt, nosep, before=\vspace{4pt}, after=\vspace{4pt}]
+    \item Xây dựng luồng đăng ký/đăng nhập (Email, Google OAuth) và onboarding người dùng
+    \item Thiết lập trigger \texttt{user\_profile}/\texttt{account\_role} phía cơ sở dữ liệu
+    \item Thiết kế thanh điều hướng dưới cùng bản đồ toàn màn hình, màu thanh hệ thống Android, app icon và khung tài liệu báo cáo ban đầu
+\end{itemize}
+& 100\% \\
+\hline
+
+3 & Nguyễn Tấn Phát & 2412594 &
+\begin{itemize}[leftmargin=12pt, nosep, before=\vspace{4pt}, after=\vspace{4pt}]
+    \item Xây dựng toàn bộ backend Go/Gin, migrations PostgreSQL/Supabase, chuyển đổi Supabase Auth, RBAC, API Pro Pass và tính khoảng cách
+    \item Thiết kế cầu nối API mobile, Redux Toolkit, bộ nhớ đệm offline 5\,km, thông báo tùy biến và đa ngôn ngữ
+    \item Cấu hình, tối ưu workflow build APK và tích hợp hoàn thiện các tính năng cuối
+\end{itemize}
+& 100\% \\
+\hline
+
+4 & Lê Bảo Linh & 2311849 &
+\begin{itemize}[leftmargin=12pt, nosep, before=\vspace{4pt}, after=\vspace{4pt}]
+    \item Phát triển màn hình Nép Premium và luồng chọn gói Pro
+    \item Kết nối kiểm tra trạng thái gói Pro với Hồ sơ và màn hình thả Gem
+\end{itemize}
+& 100\% \\
+\hline
+
+5 & Lê Huỳnh Huy & 2211190 & Có tham gia Bài tập lớn 1 và 2; không tham gia thực hiện Bài tập lớn 3 (kể cả phần việc chung) & \textcolor{red}{0\%} \\
+\hline
+\end{tabularx}
+\end{table}
 
 \clearpage
 \tableofcontents

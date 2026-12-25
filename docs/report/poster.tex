@@ -1,0 +1,120 @@
+% !TEX program = xelatex
+\documentclass[12pt]{article}
+\usepackage[paperwidth=841mm, paperheight=1189mm, margin=0mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[colorlinks=true, linkcolor=white, urlcolor=cyan]{hyperref}
+
+\definecolor{bgdeep}{HTML}{06040D}
+\definecolor{panel}{HTML}{140E26}
+\definecolor{panel2}{HTML}{1D1536}
+\definecolor{pink}{HTML}{FF4FA3}
+\definecolor{violet}{HTML}{8B5CF6}
+\definecolor{cyan}{HTML}{33D1EB}
+\definecolor{ink}{HTML}{F6F1FF}
+\definecolor{dim}{HTML}{B9AED6}
+\definecolor{gold}{HTML}{F7CA45}
+
+\pagestyle{empty}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[remember picture, overlay]
+  % Full A0 dark background
+  \fill[bgdeep] (current page.south west) rectangle (current page.north east);
+
+  % Subtle ambient glow circles
+  \fill[pink, opacity=0.10] ([xshift=140mm, yshift=-180mm]current page.north west) circle (240mm);
+  \fill[violet, opacity=0.12] ([xshift=-140mm, yshift=-320mm]current page.north east) circle (260mm);
+  \fill[cyan, opacity=0.07] ([xshift=420mm, yshift=180mm]current page.south west) circle (220mm);
+
+  % Top Header Banner
+  \node[anchor=north west, text width=761mm] at ([xshift=40mm, yshift=-36mm]current page.north west) {
+    {\fontsize{28}{34}\selectfont\bfseries\color{pink} MUSKETEERS-PARTY \quad\color{dim}| \quad ĐẠI HỌC BÁCH KHOA TP.HCM (CO3043)}\\[14mm]
+    {\fontsize{92}{102}\selectfont\bfseries\color{ink} Nép — Hidden Gems}\\[10mm]
+    {\fontsize{38}{46}\selectfont\color{cyan} Biến mỗi bước chân thành hành trình khám phá lời nhắn ẩn theo vị trí}
+  };
+
+  % Hero Visual Card (hero.png from hero.svg)
+  \node[draw=violet!60, line width=2pt, rounded corners=16mm, fill=panel, inner sep=6mm, anchor=north west] (heroBox)
+    at ([xshift=40mm, yshift=-205mm]current page.north west) {
+    \includegraphics[width=460mm]{img/hero.png}
+  };
+
+  % Right Column: 3 Value Proposition Cards
+  \node[draw=pink!70, line width=2pt, rounded corners=12mm, fill=panel, text width=248mm, inner sep=16mm, anchor=north west] (v1)
+    at ([xshift=535mm, yshift=-205mm]current page.north west) {
+    {\fontsize{32}{38}\selectfont\bfseries\color{pink} 1. Khám phá thế giới thật}\\[8mm]
+    {\fontsize{23}{32}\selectfont\color{dim} Bản đồ OpenStreetMap quét Gem trong bán kính 5\,km, tìm kiếm địa điểm và tự động mở Google Maps chỉ đường đi bộ.}
+  };
+
+  \node[draw=cyan!70, line width=2pt, rounded corners=12mm, fill=panel, text width=248mm, inner sep=16mm, anchor=north west] (v2)
+    at ([xshift=535mm, yshift=-325mm]current page.north west) {
+    {\fontsize{32}{38}\selectfont\bfseries\color{cyan} 2. Mở khóa tại chỗ \& Riêng tư}\\[8mm]
+    {\fontsize{23}{32}\selectfont\color{dim} Chỉ mở khóa lời nhắn khi đến trong phạm vi 20\,m (sai số GPS $\le 15$\,m). Tuyệt đối không chia sẻ vị trí người chơi.}
+  };
+
+  \node[draw=violet!70, line width=2pt, rounded corners=12mm, fill=panel, text width=248mm, inner sep=16mm, anchor=north west] (v3)
+    at ([xshift=535mm, yshift=-445mm]current page.north west) {
+    {\fontsize{32}{38}\selectfont\bfseries\color{violet} 3. Cộng đồng chọn lọc nội dung}\\[8mm]
+    {\fontsize{23}{32}\selectfont\color{dim} Bình chọn Hay (+2 giờ) hoặc Không hay (-4 giờ), lưu Kho Gem ngoại tuyến và thả lời nhắn mới ngay tại chỗ.}
+  };
+
+  % Section Title for Screenshots
+  \node[anchor=north west, text width=761mm] at ([xshift=40mm, yshift=-595mm]current page.north west) {
+    {\fontsize{42}{50}\selectfont\bfseries\color{ink} Trải nghiệm thực tế trên Android (Phiên bản v1.1.3)}
+  };
+
+  % 4 Real Screenshots Row
+  \node[draw=pink!50, line width=1.8pt, rounded corners=10mm, fill=panel2, inner sep=8mm, anchor=north west] (s1)
+    at ([xshift=40mm, yshift=-645mm]current page.north west) {
+    \begin{minipage}{162mm}
+      \centering
+      \includegraphics[height=320mm,keepaspectratio]{img/apk-map-cluster.jpg}\\[8mm]
+      {\fontsize{24}{30}\selectfont\bfseries\color{ink} Bản đồ săn Gem 5\,km}
+    \end{minipage}
+  };
+
+  \node[draw=cyan!50, line width=1.8pt, rounded corners=10mm, fill=panel2, inner sep=8mm, anchor=north west] (s2)
+    at ([xshift=228mm, yshift=-645mm]current page.north west) {
+    \begin{minipage}{162mm}
+      \centering
+      \includegraphics[height=320mm,keepaspectratio]{img/apk-locked-directions.jpg}\\[8mm]
+      {\fontsize{24}{30}\selectfont\bfseries\color{ink} Chỉ đường đi bộ}
+    \end{minipage}
+  };
+
+  \node[draw=violet!50, line width=1.8pt, rounded corners=10mm, fill=panel2, inner sep=8mm, anchor=north west] (s3)
+    at ([xshift=416mm, yshift=-645mm]current page.north west) {
+    \begin{minipage}{162mm}
+      \centering
+      \includegraphics[height=320mm,keepaspectratio]{img/apk-unlock.jpg}\\[8mm]
+      {\fontsize{24}{30}\selectfont\bfseries\color{ink} Mở khóa \& Đánh giá}
+    \end{minipage}
+  };
+
+  \node[draw=gold!60, line width=1.8pt, rounded corners=10mm, fill=panel2, inner sep=8mm, anchor=north west] (s4)
+    at ([xshift=604mm, yshift=-645mm]current page.north west) {
+    \begin{minipage}{162mm}
+      \centering
+      \includegraphics[height=320mm,keepaspectratio]{img/apk-drop-composer.jpg}\\[8mm]
+      {\fontsize{24}{30}\selectfont\bfseries\color{ink} Thả Gem tại chỗ}
+    \end{minipage}
+  };
+
+  % Bottom CTA & Links Banner
+  \node[draw=pink, line width=2.5pt, rounded corners=14mm, fill=panel, text width=730mm, inner sep=18mm, anchor=south west]
+    at ([xshift=40mm, yshift=36mm]current page.south west) {
+    {\fontsize{34}{42}\selectfont\bfseries\color{pink} Tải ngay Android APK (v1.1.3) \& Trải nghiệm độc lập}\\[10mm]
+    {\fontsize{24}{34}\selectfont\color{ink}
+      \textbf{Tải APK:} \href{https://github.com/Musketeers-Party/Nep/releases/download/1.1.3/Nep-1.1.3.apk}{github.com/Musketeers-Party/Nep/releases/download/1.1.3/Nep-1.1.3.apk}\\[4mm]
+      \textbf{Landing Page:} \href{https://musketeers-party.github.io/Landing-page/}{musketeers-party.github.io/Landing-page/}\\[6mm]
+      \color{dim} Nhóm Musketeers-Party: Nguyễn Anh Quân · Nguyễn Bùi Nguyễn · Nguyễn Tấn Phát · Lê Bảo Linh
+    }
+  };
+\end{tikzpicture}
+\end{document}

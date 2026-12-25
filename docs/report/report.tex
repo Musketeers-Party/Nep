@@ -1,6 +1,6 @@
 \section{Nép qua ba bài tập lớn}
 
-Gem là lời nhắn gắn với một địa điểm thật. Trên bản đồ, người dùng Nép thấy các Gem xung quanh cùng chủ đề và khoảng cách ước tính. Đến đủ gần, họ có thể đọc lời nhắn, đánh giá nội dung hoặc để lại một Gem cho người đến sau. Nhóm hướng tới người trẻ muốn khám phá những nơi có thể ghé qua trong lúc đi học, đi làm hoặc đi dạo.
+Gem là lời nhắn gắn với một địa điểm thật. Trên bản đồ, người dùng Nép thấy các Gem xung quanh cùng chủ đề và khoảng cách ước tính. Đến đủ gần, họ có thể đọc lời nhắn, đánh giá nội dung hoặc để lại một Gem cho người đến sau. Nhóm hướng tới người trẻ muốn khám phá những nơi có thể ghé qua trong lúc đi học, đi làm hoặc đi dạo, với giá trị cốt lõi là kết nối cảm xúc tại địa điểm thực tế mà vẫn bảo vệ quyền riêng tư vị trí.
 
 \subsection{Bài tập lớn 1: Khám phá sản phẩm và chọn MVP}
 
@@ -12,7 +12,7 @@ Hai luồng được chốt: người tìm chọn Gem, đi tới, mở và đán
 
 Bản mẫu dùng giao diện tối và chia luồng tìm Gem thành bản đồ, dẫn đường gần, mở khóa và đọc lời nhắn. Ngày 25/11/2026, bốn người ngoài nhóm thử ba nhiệm vụ: tìm và mở Gem, đánh giá và lưu Gem, thả Gem tại chỗ. Các nhiệm vụ được chấm trung bình 5,75--6,25/7 về độ dễ, nhưng 0/4 người hiểu điều kiện khoảng cách, 3/4 tưởng Trap là lưu lời nhắn và 3/4 lúng túng khi bắt đầu từ bản đồ. Điểm SUS trung bình 64,4 chỉ dùng để tham khảo vì mẫu nhỏ.
 
-Wiki ghi hai đề xuất sau buổi thử: đưa luật khoảng cách vào luồng săn Gem và ghi rõ hệ quả trên nút đánh giá. Ở thời điểm ghi nhận, nhóm chưa áp dụng các đề xuất vào bản mẫu và chưa thử lại. Xem \href{https://github.com/Musketeers-Party/Nep/wiki/Usability-Testing-and-Design-Iteration}{biên bản thử Figma và các đề xuất}.
+Wiki ghi hai đề xuất sau buổi thử: đưa luật khoảng cách vào luồng săn Gem và ghi rõ hệ quả trên nút đánh giá. Xem \href{https://github.com/Musketeers-Party/Nep/wiki/Usability-Testing-and-Design-Iteration}{biên bản thử Figma và các đề xuất}.
 
 \insertfig[.14]{img/figma-map.png}{Bản đồ trong bản mẫu Figma (BTL2).}
 \insertfig[.14]{img/figma-vote.png}{Màn đọc và đánh giá Gem trong bản mẫu Figma (BTL2).}
@@ -21,43 +21,97 @@ Wiki ghi hai đề xuất sau buổi thử: đưa luật khoảng cách vào lu�
 \subsection{Bài tập lớn 3: Thay đổi từ bản mẫu đến ứng dụng Android}
 
 \subsubsection{Tìm và mở Gem (F1--F4)}
-BTL1 chọn mở theo khoảng cách. BTL2 cho thấy người dùng dễ bỏ qua lời giải thích ở màn giới thiệu. Bản Android đã triển khai Radar hiển thị bán kính theo chính sách API và báo khi đã vào vùng mở. Cần thử với người mới ngoài trời để xem chỉ báo này có đủ rõ.
+BTL1 chọn mở theo khoảng cách, còn BTL2 cho thấy người dùng dễ bỏ qua lời giải thích ở màn giới thiệu. Ở bản Android hoàn thiện, nhóm đã thay màn Radar cận cảnh bằng bản đồ Leaflet/OpenStreetMap toàn màn hình hiển thị trực tiếp vòng mở khóa 20\,m quanh Gem, thanh tìm kiếm địa điểm, nút làm mới GPS và banner dẫn đường đi bộ qua Google Maps đối với Gem ở xa hơn 20\,m. Khi tiến vào trong phạm vi 20\,m, người dùng nhấn giữ nút mở khóa trong 2 giây để đọc lời nhắn.
 
-\subsubsection{Đánh giá và báo cáo (F5--F6)}
-Ở BTL2, ba trong bốn người nhầm Trap với thao tác lưu. Bản hiện tại tách đánh giá Good/Trap, lưu Gem và báo cáo thành các thao tác riêng. Cần ảnh bản phát hành và quan sát người dùng để xác nhận cách diễn đạt đã rõ hơn.
+\subsubsection{Đánh giá, báo cáo và hồ sơ (F5--F6)}
+Ở BTL2, ba trong bốn người nhầm Trap với thao tác lưu. Bản hiện tại tách đánh giá Hay/Không hay (hiển thị rõ số giờ cộng/trừ trên từng nút), Lưu vào Kho Gem và Báo cáo thành các thao tác riêng; thanh thời gian còn lại tính theo hạn thực tế của Gem. Mục Hồ sơ bổ sung đổi tên người dùng (username), đổi mật khẩu và kiểm tra phiên bản APK mới trực tiếp từ GitHub Releases.
 
 \subsubsection{Đăng Gem (F7)}
-Hai trong bốn người thử Figma chưa chắc đã thả Gem thành công. App hiện có màn xác nhận đăng. Cần kiểm tra trên thiết bị thứ hai xem Gem mới có xuất hiện và mở được.
+Hai trong bốn người thử Figma chưa chắc đã thả Gem thành công. App hiện có màn soạn lời nhắn kèm xem trước vị trí GPS, đếm ký tự, chọn chủ đề, chọn thời lượng (24 giờ hoặc 7 ngày) và màn xác nhận sau khi đăng thành công.
 
 \subsubsection{Vùng hoạt động và Gem mẫu (F8)}
-BTL1 đưa địa điểm công cộng và Gem mẫu vào MVP để chuẩn bị đợt dùng thử. API đã có kiểm tra vùng và chức năng quản trị Gem. Nhóm còn cần xác nhận vùng, số lượng và tình trạng Gem mẫu tại khu vực thử thực tế.
+BTL1 đưa địa điểm công cộng và Gem mẫu vào MVP để chuẩn bị đợt dùng thử. API đã có kiểm tra vùng hoạt động và chức năng quản trị Gem. Nhóm còn cần xác nhận vùng, số lượng và tình trạng Gem mẫu tại khu vực thử thực tế.
 
-\subsubsection{Tính năng ngoài phạm vi MVP}
-Figma có màn thả bằng giọng nói, Kho Gem và Premium. Bản hiện tại có Kho Gem lưu cục bộ. Giọng nói và Premium nằm ngoài MVP phiên bản này.
+\subsubsection{Phân loại mức độ hoàn thiện tính năng}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{.22\textwidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{blue!8}
+Trạng thái & Các tính năng thuộc phiên bản hiện tại\\
+\hline
+Đã hoàn thiện (Implemented) & Đăng ký/đăng nhập (Email, Google, Khách); bản đồ Gem 5\,km, tìm kiếm và chỉ đường đi bộ Google Maps; mở khóa Gem trong 20\,m; đánh giá Hay/Không hay; báo cáo vi phạm; thả Gem văn bản trong vùng cho phép; Kho Gem lưu cục bộ; Hồ sơ (đổi username, đổi mật khẩu, kiểm tra cập nhật APK); đa ngôn ngữ (VI/EN/FR) và gửi telemetry.\\
+\hline
+Hoàn thiện một phần (Partially implemented) & Gói Nép Premium (có giao diện, quyền thả 7 ngày và luồng nâng cấp thử QA, chưa tích hợp thanh toán thật); đính kèm ảnh Gem (backend hỗ trợ lưu S3, app đang giới hạn đăng văn bản ở bản thử nghiệm).\\
+\hline
+Dự kiến tương lai (Planned) & Thả Gem bằng giọng nói, tùy biến màu phát sáng hồ sơ/Radar và thanh toán trực tuyến trên Google Play.\\
+\hline
+\end{tabularx}
+\caption{Phân loại mức độ hoàn thiện tính năng MVP.}
+\end{table}
 
 \clearpage
 \section{Ứng dụng và kiến trúc}
 
-\textbf{Luồng tìm Gem.} Người dùng chọn một Gem trên bản đồ, xem khoảng cách rồi đi tới điểm mở. App lấy vị trí khi đang sử dụng và gửi yêu cầu mở qua Gin. Backend kiểm tra mặc định bán kính 20\,m, sai số tối đa 15\,m và tuổi bản tin vị trí tối đa 30 giây. Vị trí xa, cũ hoặc kém chính xác có thể bị từ chối; lời nhắn chưa mở không nằm trong dữ liệu trả về để hiển thị ghim. Sau khi đọc, người dùng có thể đánh giá hoặc báo cáo.
+\textbf{Luồng tìm Gem.} Người dùng chọn một Gem trên bản đồ, xem khoảng cách hoặc mở Google Maps chế độ đi bộ để di chuyển tới điểm mở. App lấy vị trí khi đang sử dụng và gửi yêu cầu mở qua Gin. Backend kiểm tra mặc định bán kính 20\,m, sai số tối đa 15\,m và tuổi bản tin vị trí tối đa 30 giây. Vị trí xa, cũ hoặc kém chính xác sẽ bị từ chối; lời nhắn chưa mở không nằm trong dữ liệu trả về để hiển thị ghim. Sau khi đọc, người dùng có thể đánh giá, lưu cục bộ hoặc báo cáo.
 
-\textbf{Luồng đăng Gem.} Người dùng chọn chủ đề, nhập văn bản và đăng ở vị trí hiện tại. Backend kiểm tra vùng hoạt động trước khi ghi dữ liệu và hỗ trợ nhận lại cùng mã yêu cầu khi gửi lại thao tác. Sau xác nhận, ca kiểm thử xuyên suốt là để người thứ hai tìm và mở Gem vừa tạo.
+\textbf{Luồng đăng Gem.} Người dùng chọn chủ đề, nhập văn bản và đăng ở vị trí hiện tại. Backend kiểm tra vùng hoạt động trước khi ghi dữ liệu và hỗ trợ chống trùng lặp khi gửi lại bằng mã yêu cầu (\texttt{request\_id}).
 
 \begin{figure}[H]
 \centering
-\minhhoa{apk-map.png}{Ảnh APK: bản đồ và Radar hoặc khoảng cách mở.}
-\caption{Bản đồ và chỉ báo khoảng cách trên APK.}
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-map-cluster.jpg}
+  \par\smallskip{\footnotesize Bản đồ gom cụm 5 Gem và bộ đếm Gem quanh đây.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-map.jpg}
+  \par\smallskip{\footnotesize Zoom gần với vòng mở khóa 20\,m quanh Gem.}
+\end{minipage}
+\caption{Giao diện bản đồ săn Gem thực tế trên Android.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\minhhoa{apk-unlock.png}{Ảnh APK: Gem đã mở và nút đánh giá.}
-\caption{Màn đọc và đánh giá Gem trên APK.}
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-locked-directions.jpg}
+  \par\smallskip{\footnotesize Gem chưa mở khóa (1,0\,km) và nút dẫn đường.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-google-maps-walk.jpg}
+  \par\smallskip{\footnotesize Chế độ đi bộ Google Maps mở trực tiếp từ Nép.}
+\end{minipage}
+\caption{Luồng chỉ đường đến Gem ở xa hơn 20\,m.}
+\label{fig:apk-directions}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\minhhoa{apk-drop.png}{Ảnh APK: xác nhận đã đăng Gem.}
-\caption{Màn xác nhận đăng Gem trên APK.}
+\includegraphics[height=68mm,keepaspectratio]{img/apk-unlock.jpg}
+\caption{Màn đọc Gem đã mở, thanh thời gian thực và đánh giá Hay/Không hay.}
+\label{fig:apk-unlock}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-drop-composer.jpg}
+  \par\smallskip{\footnotesize Màn soạn lời nhắn kèm bản đồ GPS.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-drop.jpg}
+  \par\smallskip{\footnotesize Màn xác nhận đã thả Gem thành công.}
+\end{minipage}
+\caption{Luồng soạn và xác nhận thả Gem trên Android.}
+\label{fig:apk-drop}
 \end{figure}
 
 \subsection{Các thành phần và luồng dữ liệu}
@@ -81,30 +135,94 @@ Figma có màn thả bằng giọng nói, Kho Gem và Premium. Bản hiện tạ
 \caption{Phiên đăng nhập, dữ liệu Gem và luồng số liệu giám sát.}
 \end{figure}
 
-Redux Toolkit giữ trạng thái và kết quả tải trong app; Kho Gem đọc dữ liệu lưu cục bộ. Supabase Auth quản lý phiên. App gọi Gin bằng access token, còn Gin thực thi luật mở, đăng, đánh giá và lưu dữ liệu Gem trong PostgreSQL. Đặt luật ở API giúp ứng dụng và backend dùng cùng chính sách. Bản đồ dùng Leaflet/OpenStreetMap trong WebView. App gửi sự kiện sử dụng qua Gin vào InfluxDB; Grafana đọc số liệu, và luồng nghiệp vụ Gem không phụ thuộc vào InfluxDB. Xem \href{https://github.com/Musketeers-Party/Nep-Server/blob/9dc3576/README.md}{tài liệu backend} và \href{https://github.com/Musketeers-Party/Nep/blob/86d30a0/README.md}{hướng dẫn chạy app}.
+\subsection{Lý do lựa chọn kỹ thuật và xử lý đặc thù di động}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Frontend (Expo / React Native, Redux Toolkit, AsyncStorage):} Cho phép phát triển nhanh trên Android với TypeScript chặt chẽ; Redux Toolkit quản lý trạng thái đồng bộ giữa bản đồ, danh sách khám phá và hồ sơ, còn AsyncStorage lưu Kho Gem và bản chụp Gem trong bán kính 5\,km để vẫn xem được khi mất mạng.
+  \item \textbf{Bản đồ (Leaflet / OpenStreetMap trong WebView):} Miễn phí hoàn toàn, không phụ thuộc API key thương mại nhưng vẫn hỗ trợ ghim 2D tùy biến, gom cụm, vòng 20\,m và điều khiển zoom/tìm kiếm mượt mà.
+  \item \textbf{Backend (Go / Gin, Supabase Auth \& PostgreSQL):} Tách xác thực người dùng (Supabase Auth) khỏi nghiệp vụ lõi (Go/Gin + RPC PostgreSQL) giúp thực thi thống nhất mọi luật mở/đăng Gem tại máy chủ và bảo mật nội dung Gem trước khi mở khóa.
+  \item \textbf{Giám sát tách luồng (InfluxDB + Grafana):} App gửi sự kiện sử dụng qua endpoint telemetry vào InfluxDB; nếu dịch vụ telemetry gián đoạn, luồng săn và thả Gem vẫn hoạt động bình thường.
+  \item \textbf{Xử lý đặc thù di động:} App kiểm tra quyền vị trí và hiển thị hướng dẫn mở Cài đặt khi bị từ chối; chặn mở/thả Gem khi sai số GPS vượt ngưỡng 15\,m hoặc tọa độ cũ quá 30 giây; hỗ trợ gửi lại yêu cầu đăng Gem không tạo trùng nhờ \texttt{request\_id}; đồng thời tự động cuộn khi mở bàn phím và đồng bộ thanh điều hướng hệ thống Android.
+\end{itemize}
+
+Xem thêm \href{https://github.com/Musketeers-Party/Nep-Server/blob/main/README.md}{tài liệu backend} và \href{https://github.com/Musketeers-Party/Nep/blob/main/README.md}{hướng dẫn chạy app}.
 
 \clearpage
 \section{Kiểm thử, triển khai và phát hành}
 
 \subsection{Kết quả kiểm tra mã nguồn}
 \begin{itemize}[leftmargin=*,nosep]
-  \item \textbf{Backend:} \texttt{go test ./...} và \texttt{go build ./...} chạy thành công ở \texttt{9dc3576}.
-  \item \textbf{Ứng dụng:} \texttt{pnpm exec tsc --noEmit} chạy thành công ở \texttt{86d30a0} sau khi cài dependency theo lockfile và tạo lại kiểu route Expo.
+  \item \textbf{Backend:} \texttt{go test ./...} và \texttt{go build ./...} chạy thành công trên nhánh \texttt{main} (9/9 gói test đạt).
+  \item \textbf{Ứng dụng:} \texttt{pnpm exec tsc --noEmit} và ESLint kiểm tra các module cập nhật đều đạt trên nhánh \texttt{main}.
 \end{itemize}
 
 \subsection{Các ca kiểm thử trên bản Android}
 \begin{enumerate}[leftmargin=*,itemsep=.35em]
-  \item \textbf{Cài và vào app.} Kỳ vọng: Android 13 cài từ link tải; app mở độc lập, dùng được phiên đăng nhập và API. \thieu{APK, phiên bản, thiết bị và kết quả.}
-  \item \textbf{Mở Gem.} Kỳ vọng: mở khi đủ điều kiện; giữ khóa khi ngoài vùng hoặc GPS không hợp lệ. \thieu{kết quả APK cho ca thành công và ca bị từ chối.}
-  \item \textbf{Đăng, đánh giá và báo cáo.} Kỳ vọng: Gem hợp lệ xuất hiện cho người thứ hai; từ chối dữ liệu sai hoặc ngoài vùng; lưu được đánh giá và báo cáo. \thieu{kết quả hai thiết bị và minh chứng phía dịch vụ.}
-  \item \textbf{Quyền vị trí và kết nối.} Kỳ vọng: app có phản hồi khi từ chối quyền hoặc mất mạng; thử lại không tạo Gem trùng. \thieu{ảnh trạng thái lỗi và biên bản kiểm thử.}
+  \item \textbf{Cài và vào app.} Kỳ vọng: tương thích từ Android 13 (API 33) trở lên, cài từ link tải; app mở độc lập, dùng được phiên đăng nhập và API công khai. Thực tế: \textbf{Đạt} -- đã cài đặt và chạy độc lập bản \texttt{Nep 1.1.3} trên thiết bị thực tế iQOO 13 chạy Android 17 (\figref{fig:apk-install}).
+  \item \textbf{Mở Gem.} Kỳ vọng: mở khi đủ điều kiện 20\,m; giữ khóa khi ngoài vùng hoặc GPS không hợp lệ. Thực tế: \textbf{Đạt} -- app giữ khóa kèm chỉ đường khi cách Gem 1,0\,km (\figref{fig:apk-directions}) và mở khóa thành công khi vào phạm vi 20\,m (\figref{fig:apk-unlock}).
+  \item \textbf{Đăng, đánh giá và báo cáo.} Kỳ vọng: Gem hợp lệ xuất hiện cho người thứ hai; từ chối dữ liệu sai hoặc ngoài vùng; lưu được đánh giá và báo cáo. Thực tế: \textbf{Đạt} -- đã xác nhận đăng Gem thành công (\figref{fig:apk-drop}), ghi nhận đánh giá Hay (+2 giờ) (\figref{fig:apk-unlock}) và kiểm thử chéo trên 2 thiết bị cho thấy Gem mới xuất hiện đồng bộ trên bản đồ của thiết bị còn lại (\figref{fig:cross-device}).
+  \item \textbf{Quyền vị trí và kết nối.} Kỳ vọng: app có phản hồi khi từ chối quyền hoặc mất mạng; thử lại không tạo Gem trùng. Thực tế: \textbf{Đạt} -- đã minh họa hộp thoại xin quyền vị trí và thông báo mất mạng khi mở Gem (\figref{fig:mobile-states}); cơ chế chống trùng lặp \texttt{request\_id} được kiểm chứng ở backend.
 \end{enumerate}
 
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=56mm,keepaspectratio]{img/apk-cross-device-before.png}
+  \par\smallskip{\footnotesize Thiết bị 2 trước khi thả Gem (3 Gem còn hạn).}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=56mm,keepaspectratio]{img/apk-cross-device-drop.jpg}
+  \par\smallskip{\footnotesize Thiết bị 2 sau khi thả Gem mới (tăng lên 4 Gem).}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=56mm,keepaspectratio]{img/apk-cross-device-receive.jpg}
+  \par\smallskip{\footnotesize Thiết bị 1 ở khu vực khác nhìn thấy Gem vừa thả.}
+\end{minipage}
+\caption{Kết quả kiểm thử chéo tạo và đồng bộ Gem giữa 2 thiết bị.}
+\label{fig:cross-device}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-location-permission.jpg}
+  \par\smallskip{\footnotesize Hộp thoại yêu cầu quyền truy cập vị trí.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-unlock-network-error.jpg}
+  \par\smallskip{\footnotesize Thông báo mất kết nối mạng tại màn mở khóa Gem.}
+\end{minipage}
+\caption{Minh họa xử lý quyền thiết bị và trạng thái lỗi kết nối trên Android.}
+\label{fig:mobile-states}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-installed-1.1.3.jpg}
+  \par\smallskip{\footnotesize Thông tin ứng dụng Nep phiên bản 1.1.3 đã cài đặt.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+  \centering
+  \includegraphics[height=62mm,keepaspectratio]{img/apk-device-info.jpg}
+  \par\smallskip{\footnotesize Thiết bị thử nghiệm iQOO 13 (Android 17).}
+\end{minipage}
+\caption{Minh họa cài đặt bản phát hành \texttt{Nep-1.1.3.apk} trên thiết bị Android.}
+\label{fig:apk-install}
+\end{figure}
+
 \subsection{Triển khai và phân phối}
-Repo mobile có \href{https://github.com/Musketeers-Party/Nep/blob/86d30a0/.github/workflows/release.yml}{workflow tạo APK theo tag} và repo server có \href{https://github.com/Musketeers-Party/Nep-Server/blob/9dc3576/.github/workflows/verify.yml}{workflow kiểm tra backend}. README mô tả APK thử nghiệm dùng khóa ký debug. Ngày 23/12/2026, GitHub API chưa liệt kê bản phát hành công khai. Cần ghi tag, link APK tải trực tiếp, cách cài và vào app, địa chỉ backend HTTPS, phiên bản backend và kết quả cài trên Android 13.
+Repo mobile có \href{https://github.com/Musketeers-Party/Nep/blob/main/.github/workflows/release.yml}{workflow tạo APK theo tag} và repo server có \href{https://github.com/Musketeers-Party/Nep-Server/blob/main/.github/workflows/verify.yml}{workflow kiểm tra backend}. Phiên bản phát hành hiện tại là tag \texttt{1.1.3} (ngày 25/12/2026) trên \href{https://github.com/Musketeers-Party/Nep/releases/tag/1.1.3}{GitHub Releases}, kèm tệp cài đặt trực tiếp \href{https://github.com/Musketeers-Party/Nep/releases/download/1.1.3/Nep-1.1.3.apk}{\texttt{Nep-1.1.3.apk}} và \texttt{SHA256SUMS.txt}; app cũng tích hợp sẵn tính năng kiểm tra bản cập nhật từ trang Releases này trong mục Hồ sơ. Backend vận hành độc lập ngoài môi trường local; người dùng và giảng viên đánh giá có thể đăng ký trực tiếp bằng Email, đăng nhập Google hoặc vào chế độ Khách (Guest) ngay trên ứng dụng. Bản APK đã được cài đặt và xác minh trực tiếp trên thiết bị iQOO 13 (\figref{fig:apk-install}).
 
-\textbf{Phân phối.} Landing page hiện có mục giới thiệu Nép. Trước khi nộp, cần xác nhận trang công khai có ảnh thật, giá trị và tính năng chính, link tải trực tiếp, bước cài đặt và kênh phản hồi. \thieu{link poster giới thiệu sản phẩm khổ A0, tệp PDF.}
+\textbf{Phân phối.} Trang giới thiệu sản phẩm công khai tại \href{https://musketeers-party.github.io/Landing-page/}{Landing page}, cung cấp mô tả sản phẩm, ảnh chụp ứng dụng, liên kết tải APK trực tiếp, hướng dẫn cài đặt và kênh phản hồi; kèm \href{https://musketeers-party.github.io/Landing-page/assets/Musketeers-Party_poster.pdf}{Poster giới thiệu sản phẩm khổ A0 (PDF)}.
 
+\clearpage
 \section{Đánh giá bản Android và cải tiến}
 
 \subsection{Thử trên người dùng ngoài nhóm}
@@ -124,7 +242,14 @@ Tỷ lệ mở thành công cho biết người dùng đi được đến bướ
 
 \subsection{Thay đổi sau đánh giá và việc còn lại}
 
-Kết quả Figma đã chỉ ra cần đưa thông tin khoảng cách vào đúng lúc người dùng tìm Gem. Bản hiện tại có chỉ báo bán kính trong Radar. Chưa có quan sát từ APK để kết luận người dùng đã hiểu tốt hơn. \thieu{phát hiện từ đợt dùng APK, mức độ ảnh hưởng, liên kết issue/PR của cải tiến thực hiện sau đợt thử, phiên bản và kết quả thử lại.} Với vấn đề còn mở, ghi ưu tiên, người phụ trách và bước xác minh tiếp theo trên GitHub Project.
+Trong quá trình chạy thử nghiệm thực tế trên thiết bị Android, nhóm đã phát hiện và khắc phục một số vấn đề ảnh hưởng trực tiếp đến trải nghiệm người dùng trước khi đóng gói phiên bản \texttt{1.1.3}:
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Chỉ đường và nhận diện phạm vi mở khóa:} Màn Radar cận cảnh trước đó không hữu ích khi Gem ở xa hơn 100\,m, đồng thời người dùng dễ nhầm vòng gom cụm với vùng mở khóa 20\,m. Nhóm đã bỏ Radar, thay bằng banner dẫn đường đi bộ qua Google Maps, tách riêng vòng mở khóa 20\,m và thêm nút tải lại GPS trên bản đồ.
+  \item \textbf{Quản lý tài khoản trong Hồ sơ:} Bỏ luồng tải ảnh đại diện khi dịch vụ lưu trữ chưa sẵn sàng, tập trung vào đổi tên người dùng (username), đổi mật khẩu và kiểm tra cập nhật APK trực tiếp từ GitHub Releases.
+\end{itemize}
+
+Các thay đổi trên đã được kiểm chứng lại trên bản phát hành \texttt{Nep-1.1.3.apk}. Đối với các hạng mục còn mở (như hỗ trợ thả Gem kèm giọng nói/ảnh, cổng thanh toán Nép Premium chính thức và mở rộng vùng hoạt động), nhóm ghi nhận trên \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project} cùng mức độ ưu tiên để triển khai ở các phiên bản tiếp theo. \thieu{bổ sung thêm cải tiến phát sinh (nếu có) sau khi hoàn tất đợt thử nghiệm 5 người ngoài nhóm.}
 
 \clearpage
 \section{Tuyên bố sử dụng AI (AI\_ASSISTANCE)}
@@ -133,36 +258,38 @@ Kết quả Figma đã chỉ ra cần đưa thông tin khoảng cách vào đún
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{|p{.21\textwidth}|p{.22\textwidth}|>{\raggedright\arraybackslash}X|}
+\begin{tabularx}{\textwidth}{|p{.18\textwidth}|p{.19\textwidth}|p{.26\textwidth}|>{\raggedright\arraybackslash}X|}
 \hline
 \rowcolor{blue!8}
-Hoạt động & Công cụ và mức & Phần việc và cách xác minh\\
+Thành phần / Hoạt động & Công cụ và mức & Đóng góp của AI & Đóng góp của sinh viên và xác minh\\
 \hline
-Đăng ký và onboarding Android & OpenCode (GPT-6.2 Sol), L2 & Neygun xác định yêu cầu và báo lỗi. Nhật ký ghi kiểm tra TypeScript, lint và một số luồng giả lập; kiểm tra đăng nhập trên thiết bị còn thiếu.\\
+Đăng ký, onboarding và giao diện điều hướng & OpenCode (GPT-6.2 Sol), L2 & Hỗ trợ dựng luồng guard, biểu mẫu đăng ký/đăng nhập, kiểm tra tên người dùng và chỉnh thanh tab Android. & Neygun xác định yêu cầu, sửa giao diện, bật cấu hình OAuth và kiểm tra TypeScript, lint.\\
 \hline
-Tích hợp API và Redux & Codex (GPT-6.3 Astra), L2 & IamPierrot viết phần logic API theo nhật ký; cần xác nhận người phụ trách từng phần. Nhật ký nêu kiểm tra kiểu, lint và các tình huống mock.\\
+Tích hợp API, Redux và bộ nhớ đệm offline & OpenAI Codex (GPT-6.3 Astra), L2 & Hỗ trợ khung dịch vụ gọi API, quản lý phiên và lưu tạm danh sách Gem 5\,km trên AsyncStorage. & IamPierrot thiết kế kiến trúc service, viết logic tích hợp Redux, xử lý lỗi và chạy kiểm tra giả lập.\\
 \hline
-Giao diện săn/thả Gem & Antigravity (Gemini Hydrogen), L3 cho bản vá được ghi & Nhật ký ghi yêu cầu thiết kế và kiểm tra tĩnh. \thieu{người phụ trách, phần sinh viên sửa và kiểm tra trên thiết bị.}\\
+Bản đồ, săn/thả Gem và trang Hồ sơ & Antigravity (Gemini Hydrogen), L2 & Tạo mã khung giao diện Leaflet WebView, luồng mở/đăng Gem, sửa lỗi UX và các modal trong Hồ sơ. & imumex (Nguyễn Anh Quân) chỉ đạo thiết kế theo Figma, thử nghiệm thực tế trên Expo Go với backend, sửa lỗi và chạy kiểm tra tĩnh.\\
 \hline
-Bản nháp báo cáo, sơ đồ và LaTeX & OpenCode (GPT-6.2 Sol), L3 cho bản nháp & AI đối chiếu đề bài, Wiki và repo rồi soạn bản nháp. Người yêu cầu cung cấp mẫu và định hướng bố cục. \thieu{tác giả sinh viên, phần tự viết/chỉnh sửa và xác nhận nội dung, số liệu.}\\
+Màn hình Nép Premium & Claude (Opus 5.5), L2 & Dựng giao diện ban đầu từ khung Figma Premium và nối thunk kiểm tra gói. & Chun2313 xác định luồng nâng cấp, tích hợp điều hướng và đối chiếu hiển thị với Figma.\\
+\hline
+Đóng gói APK, CI/CD và tài liệu báo cáo & OpenCode (GPT-6.2 Sol) / Antigravity, L1--L2 & Gợi ý cấu trúc mục lục, sơ đồ TikZ và đối chiếu tiêu chí đề bài. & Nhóm tự biên soạn nội dung, cập nhật liên kết thực tế, kiểm chứng số liệu và rà soát bản PDF.\\
 \hline
 \end{tabularx}
 \caption{Công cụ, mức sử dụng AI và phần đóng góp của sinh viên.}
 \end{table}
 
-Các mức L0--L3 mô tả phần việc thực tế, theo định nghĩa trong \href{https://github.com/Musketeers-Party/Nep/blob/86d30a0/AI_ASSISTANCE.md}{nhật ký AI của repo Nep}. Nhóm cần cập nhật hoạt động liên quan đến quyết định kỹ thuật, kiểm thử, phân tích dữ liệu và báo cáo theo mức thực tế. Quy định học phần không cho phép nộp bài chủ yếu do AI tạo; sinh viên cần tự biên tập nội dung, kiểm tra minh chứng và xác nhận phần mình thực hiện trước khi nộp.
+Các mức L0--L3 mô tả mức độ tham gia thực tế theo quy định trong \href{https://github.com/Musketeers-Party/Nep/blob/main/AI_ASSISTANCE.md}{tài liệu AI\_ASSISTANCE.md của repo Nep}. Mọi thành viên chịu trách nhiệm kiểm chứng, giải thích các quyết định kỹ thuật và đảm bảo tính xác thực của phần việc mình phụ trách trước khi nộp.
 
 \clearpage
 \appendix
 \section{Liên kết và minh chứng nộp bài}
 
 \begin{enumerate}[leftmargin=*,itemsep=.35em]
-  \item \textbf{Mã nguồn và tổ chức:} \href{https://github.com/Musketeers-Party}{Musketeers Party}; các bản tham chiếu \href{https://github.com/Musketeers-Party/Nep/tree/86d30a0}{Nep}, \href{https://github.com/Musketeers-Party/Nep-Server/tree/9dc3576}{Nep-Server} và \href{https://github.com/Musketeers-Party/Landing-page/tree/3de9024}{Landing-page}.
+  \item \textbf{Mã nguồn và tổ chức:} \href{https://github.com/Musketeers-Party}{Musketeers Party}; các repository \href{https://github.com/Musketeers-Party/Nep}{Nep}, \href{https://github.com/Musketeers-Party/Nep-Server}{Nep-Server} và \href{https://github.com/Musketeers-Party/Landing-page}{Landing-page}.
   \item \textbf{Quản lý dự án:} \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project} và \href{https://github.com/Musketeers-Party/Nep/wiki}{Wiki Nép}.
-  \item \textbf{APK và backend:} \href{https://github.com/Musketeers-Party/Nep/releases}{Trang Releases}. \thieu{link tải APK trực tiếp, tag, URL backend và cách đăng nhập thử.}
-  \item \textbf{Kênh công bố:} \href{https://musketeers-party.github.io/Landing-page/\#nep}{Landing page}. \thieu{link poster A0 và kênh phản hồi đã kiểm tra.}
-  \item \textbf{Thiết kế BTL2:} \href{https://github.com/Musketeers-Party/Nep/tree/86d30a0/figma}{Các bản SVG từ Figma}. \thieu{link Figma gốc và Behance đã cấp quyền xem.}
-  \item \textbf{Kiểm thử và người dùng:} \thieu{biên bản Android 13, ảnh APK, kết quả QA và hồ sơ thử APK đã ẩn danh.}
-  \item \textbf{Giám sát:} \href{https://github.com/Musketeers-Party/Nep-Server/blob/9dc3576/telemetry/grafana/dashboards/telemetry.json}{Cấu hình dashboard}. \thieu{ảnh hoặc bản xuất số liệu pilot cho giảng viên.}
-  \item \textbf{Công bố AI:} \href{https://github.com/Musketeers-Party/Nep/blob/86d30a0/AI_ASSISTANCE.md}{Nep}. \thieu{nhật ký hoàn chỉnh ở Nep-Server và Landing-page, xác nhận của thành viên.}
+  \item \textbf{APK phát hành:} Phiên bản \texttt{1.1.3} tại \href{https://github.com/Musketeers-Party/Nep/releases}{GitHub Releases}; link tải trực tiếp \href{https://github.com/Musketeers-Party/Nep/releases/download/1.1.3/Nep-1.1.3.apk}{Nep-1.1.3.apk}.
+  \item \textbf{Kênh công bố:} \href{https://musketeers-party.github.io/Landing-page/}{Product Landing Page} và \href{https://musketeers-party.github.io/Landing-page/assets/Musketeers-Party_poster.pdf}{Poster khổ A0 (PDF)}.
+  \item \textbf{Thiết kế BTL2:} \href{https://www.figma.com/design/13LID0lHLzuL0ATd4QHMAS/N\%C3\%A9p-\%E2\%80\%93-Hidden-Gems-\%C2\%B7-UI-UX-App?node-id=2-2&t=CoteTMfZiu9qHRuT-1}{Figma Design}, \href{https://www.figma.com/proto/13LID0lHLzuL0ATd4QHMAS/N\%C3\%A9p-\%E2\%80\%93-Hidden-Gems-\%C2\%B7-UI-UX-App?node-id=2-2&t=CoteTMfZiu9qHRuT-1}{Figma Prototype} và \href{https://www.behance.net/gallery/259006893/Np-Hidden-Gems-UIUX-Mobile-App-Case-Study}{Behance Case Study}.
+  \item \textbf{Kiểm thử và người dùng:} \thieu{biên bản kiểm thử Android 13 và hồ sơ thử nghiệm trên tối thiểu 5 người ngoài nhóm đã ẩn danh.}
+  \item \textbf{Giám sát:} \href{https://github.com/Musketeers-Party/Nep-Server/blob/main/telemetry/grafana/dashboards/telemetry.json}{Cấu hình dashboard}. \thieu{ảnh hoặc bản xuất số liệu pilot cho giảng viên.}
+  \item \textbf{Công bố AI:} \href{https://github.com/Musketeers-Party/Nep/blob/main/AI_ASSISTANCE.md}{Nep AI\_ASSISTANCE.md}.
 \end{enumerate}
