@@ -1,72 +1,121 @@
-# Nép — Hidden Gems
+# Nép - Hidden Gems
 
-**Find a Gem. Walk there. Unlock a message someone left behind.**
+[![CodeQL Security Check](https://github.com/Musketeers-Party/Nep/actions/workflows/vul_check.yml/badge.svg)](https://github.com/Musketeers-Party/Nep/actions/workflows/vul_check.yml)
+[![Release](https://github.com/Musketeers-Party/Nep/actions/workflows/release.yml/badge.svg)](https://github.com/Musketeers-Party/Nep/actions/workflows/release.yml)
 
-Nép turns everyday walks into a treasure hunt. Gems are anonymous messages tied to real places: the map gives you a hint, but you have to get close to read the message. You can leave a Gem of your own for someone else to find.
+**Discover hidden messages. Explore real places. Leave something behind.**
 
-[Landing page](https://musketeers-party.github.io/Landing-page/#nep) · [Project board](https://github.com/orgs/Musketeers-Party/projects/1) · [Report an issue](https://github.com/Musketeers-Party/Nep/issues)
+Nép is a location-based social exploration app that transforms everyday walks into treasure hunts. Discover anonymous messages called **Gems** scattered across the map, visit their locations to unlock them, and create your own for others to discover.
 
-## How it works
+[Website](https://musketeers-party.github.io/Landing-page/#nep) · [Releases](https://github.com/Musketeers-Party/Nep/releases) · [Roadmap](https://github.com/orgs/Musketeers-Party/projects/1) · [Documentation](https://github.com/Musketeers-Party/Nep/wiki)
 
-1. **Discover:** Browse nearby Gems by theme and distance.
-2. **Unlock:** Walk to a Gem to reveal its message.
-3. **React or leave your own:** Rate a message Good or Trap, report inappropriate content, or post a text Gem at an approved public location.
+## Features
 
-## Availability
+- **Explore** — Discover nearby Gems by category and distance through an interactive map.
+- **Unlock** — Reveal hidden messages by physically approaching their locations.
+- **Create** — Leave anonymous text Gems at approved public locations.
+- **React** — Rate discovered Gems as Good or Trap.
+- **Report** — Flag inappropriate content to help maintain a safe community.
+- **Authentication** — Sign in with Google, phone number, or a guest account.
 
-Download test APKs from [GitHub Releases](https://github.com/Musketeers-Party/Nep/releases) when available.
+## Installation
 
-### Android prereleases
+Android test builds are available on the [GitHub Releases](https://github.com/Musketeers-Party/Nep/releases) page.
 
-In **Settings → Secrets and variables → Actions → Secrets**, set `EXPO_PUBLIC_API_BASE_URL` (a reachable HTTPS origin without `/v1`), `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. These values ship in the APK. Use the Supabase publishable or anon key and keep server credentials private.
+Pre-release builds are intended for testing and development.
 
-Push a version tag on a commit containing the [APK workflow](.github/workflows/release.yml):
+## Getting Started
 
-```sh
-git tag 0.0.2
-git push origin 0.0.2
+### Prerequisites
+
+- Node.js
+- pnpm
+- Android Studio or a physical Android device
+- A configured backend and Supabase project
+
+### Local Development
+
+Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/Musketeers-Party/Nep.git
+cd Nep/Nep
+
+pnpm install --frozen-lockfile
 ```
 
-Tags like `v0.0.2` also work. The workflow sets the Android version name from the tag and the version code from the workflow run number. It attaches `Nep-<tag>.apk` to a GitHub prerelease. The standalone build uses Expo's default debug signing key for testing only.
+Configure the environment:
 
-## Run locally
+```bash
+cp .env.example .env
+```
 
-Install Node.js and pnpm, then run from the repository root:
+| Variable | Description |
+|---|---|
+| `EXPO_PUBLIC_API_BASE_URL` | Backend origin without the `/v1` suffix |
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable or anon key |
 
-```sh
-cd Nep
-pnpm install --frozen-lockfile
+For local backend development, use `http://10.0.2.2:8080` on an Android emulator or your computer's LAN IP on a physical device.
+
+Start the development server:
+
+```bash
 pnpm start
 ```
 
-### Backend connection
+Run the Android application:
 
-Set `EXPO_PUBLIC_API_BASE_URL` in `Nep/.env` to the backend origin, without `/v1`. See [`Nep/.env.example`](Nep/.env.example). Use `http://10.0.2.2:8080` for the Android emulator, your computer’s LAN IP for a physical phone, or the deployed HTTPS URL. Reload Expo after changing the setting.
+```bash
+pnpm android
+```
 
-```ts
+### Authentication Setup
+
+Configure the following authentication providers in your Supabase project:
+
+| Provider | Configuration |
+|---|---|
+| Phone | Enable phone authentication and configure an SMS provider |
+| Google | Configure Google OAuth and register `nep://welcome` as an allowed redirect URL |
+| Guest | Enable anonymous sign-ins |
+
+Foreground location permission is required to access the main application. Changes to native dependencies or permission configurations require rebuilding the Android application.
+
+### API Integration
+
+The API client handles backend requests, Supabase authentication, response parsing, and error handling.
+
+```typescript
 import { apiRequest } from '@/utils/api';
 
-const policy = await apiRequest('/v1/policy', { authenticated: false });
+const policy = await apiRequest('/v1/policy', {
+  authenticated: false,
+});
+
 const profile = await apiRequest('/v1/users/me');
 ```
 
-Protected calls use the current Supabase session; set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the project URL and publishable key and sign in first. For JSON writes pass `{ method: 'PATCH', json: { username: 'new-name' } }`. The bridge returns the response’s `data` (or `undefined` for `204`) and throws `ApiError` with the HTTP status and backend error code.
+Authenticated requests use the current Supabase session. Failed requests throw an `ApiError` containing the HTTP status and backend error code.
 
-### Onboarding sign-in
+## Contributing
 
-- **Phone:** Enable Phone under Supabase **Authentication → Sign In / Providers** and configure an SMS provider for OTP delivery.
-- **Google:** Enable Google there and configure its OAuth client. In the Google OAuth client, allow the callback URL shown by Supabase. In **Supabase → Authentication → URL Configuration → Redirect URLs**, add `nep://welcome`. Use an Android development or release build to test this scheme.
-- **Guest:** Enable anonymous sign-ins in the same Supabase project. Guest sign-in creates an anonymous Supabase session and still requires a nickname and foreground location permission.
+Contributions, bug reports, and feature suggestions are welcome.
 
-Rebuild the Android app after adding the location package or changing its permission configuration. The main app opens only after Android grants foreground location permission.
+Before submitting a pull request, run:
 
-This starts the Expo development app. With an Android emulator or device available, use `pnpm android` from `App/`. Run `pnpm lint` and `pnpm exec tsc --noEmit` before opening a pull request.
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+```
 
-## Project documentation
-
-- [Product wiki](https://github.com/Musketeers-Party/Nep/wiki) — research, scope, and user flows
-- [Contribution record](AI_ASSISTANCE.md) — contribution and AI disclosures
+- [Issue Tracker](https://github.com/Musketeers-Party/Nep/issues)
+- [Project Board](https://github.com/orgs/Musketeers-Party/projects/1)
+- [Product Wiki](https://github.com/Musketeers-Party/Nep/wiki)
+- [Contribution and AI Assistance Record](AI_ASSISTANCE.md)
 
 ## License
 
-[MIT](LICENSE) © 2026 Musketeers
+Distributed under the [MIT License](LICENSE).
+
+Copyright © 2026 Musketeers
