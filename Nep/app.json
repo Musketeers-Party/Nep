@@ -12,6 +12,10 @@
     },
     "plugins": [
       "./plugins/withAndroidRelease",
+      [
+        "@sentry/react-native/expo",
+        { "organization": "nep-53", "project": "nep-mobile", "disableAutoUpload": true }
+      ],
       "expo-router",
       [
         "expo-navigation-bar",
