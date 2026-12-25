@@ -1,3 +1,4 @@
+import { metrics } from '@sentry/react-native';
 import Constants from 'expo-constants';
 import { uuidv7 } from 'uuidv7';
 
@@ -10,6 +11,10 @@ const appRelease = Constants.expoConfig?.version ?? '1.0.0';
 
 function emit(event: TelemetryEvent) {
   void telemetryApi.sendTelemetry({ events: [event] }).catch(() => undefined);
+  if (event.name === 'unlock_result.v1' || event.name === 'post_result.v1') {
+    const action = event.name === 'unlock_result.v1' ? 'unlock' : 'post';
+    metrics.count('nep.gem.attempt', 1, { attributes: { action, outcome: event.outcome } });
+  }
 }
 
 function base() {

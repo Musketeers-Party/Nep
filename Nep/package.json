@@ -19,6 +19,7 @@
     "@react-navigation/drawer": "^7.0.0",
     "@react-navigation/native": "^7.1.6",
     "@reduxjs/toolkit": "^2.16.0",
+    "@sentry/react-native": "8.41.0",
     "@supabase/supabase-js": "^2.38.4",
     "babel-preset-expo": "~56.0.21",
     "expo": "~56.0.4",

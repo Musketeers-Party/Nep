@@ -2,6 +2,8 @@ permissions:
   '@reduxjs/toolkit':
     skills: false
 
+  '@sentry/cli':
+    build: false
 overrides:
   # eslint.config.js adapts these two plugins to ESLint 10 with @eslint/compat.
   'eslint-plugin-import@2.32.0>eslint:peer': '^10.0.0'
