@@ -1,3 +1,4 @@
+import { wrapApp } from '~/utils/sentry';
 import '../global.css';
 import '~/translation';
 
@@ -7,7 +8,7 @@ import { LanguageProvider } from '~/components/LanguageDropdown';
 import { RootLayout } from '~/components/onboarding/Navigation';
 import { store } from '~/store/store';
 
-export default function AppLayout() {
+function AppLayout() {
   return (
     <Provider store={store}>
       <LanguageProvider>
@@ -16,3 +17,5 @@ export default function AppLayout() {
     </Provider>
   );
 }
+
+export default wrapApp ? wrapApp(AppLayout) : AppLayout;

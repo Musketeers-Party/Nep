@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 45
     env:
       EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
     defaults:
@@ -63,13 +64,16 @@ jobs:
           NODE
 
       - name: Set app version
+        env:
+          UPLOAD_SOURCEMAPS: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
         run: |
           VERSION="0.0.0"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then VERSION="${GITHUB_REF_NAME#v}"; fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
           jq --arg version "$VERSION" --argjson code "$GITHUB_RUN_NUMBER" \
-            '.expo.version = $version | .expo.android.versionCode = $code' app.json > app.tmp
+            '.expo.version = $version | .expo.android.versionCode = $code |
+             (.expo.plugins[] | select(type == "array" and .[0] == "@sentry/react-native/expo"))[1].disableAutoUpload = (env.UPLOAD_SOURCEMAPS != "true")' app.json > app.tmp
           mv app.tmp app.json
 
       - name: Prebuild React Native
@@ -81,6 +85,7 @@ jobs:
         working-directory: Nep/android
         env:
           NODE_ENV: production
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
           ./gradlew :app:assembleRelease \
             -PnepSplitApks \
