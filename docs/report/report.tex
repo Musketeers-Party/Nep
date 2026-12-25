@@ -141,7 +141,7 @@ Dự kiến tương lai (Planned) & Thả Gem bằng giọng nói, tùy biến m
   \item \textbf{Frontend (Expo / React Native, Redux Toolkit, AsyncStorage):} Cho phép phát triển nhanh trên Android với TypeScript chặt chẽ; Redux Toolkit quản lý trạng thái đồng bộ giữa bản đồ, danh sách khám phá và hồ sơ, còn AsyncStorage lưu Kho Gem và bản chụp Gem trong bán kính 5\,km để vẫn xem được khi mất mạng.
   \item \textbf{Bản đồ (Leaflet / OpenStreetMap trong WebView):} Miễn phí hoàn toàn, không phụ thuộc API key thương mại nhưng vẫn hỗ trợ ghim 2D tùy biến, gom cụm, vòng 20\,m và điều khiển zoom/tìm kiếm mượt mà.
   \item \textbf{Backend (Go / Gin, Supabase Auth \& PostgreSQL):} Tách xác thực người dùng (Supabase Auth) khỏi nghiệp vụ lõi (Go/Gin + RPC PostgreSQL) giúp thực thi thống nhất mọi luật mở/đăng Gem tại máy chủ và bảo mật nội dung Gem trước khi mở khóa.
-  \item \textbf{Giám sát tách luồng (InfluxDB + Grafana):} App gửi sự kiện sử dụng qua endpoint telemetry vào InfluxDB; nếu dịch vụ telemetry gián đoạn, luồng săn và thả Gem vẫn hoạt động bình thường.
+  \item \textbf{Giám sát tách luồng (InfluxDB + Grafana \& Sentry):} App gửi sự kiện sử dụng qua endpoint telemetry vào InfluxDB để hiển thị trên Grafana, đồng thời tích hợp Sentry để theo dõi trace hiệu năng và bắt lỗi tự động trên cả mobile lẫn backend; nếu dịch vụ telemetry gián đoạn, luồng săn và thả Gem vẫn hoạt động bình thường.
   \item \textbf{Xử lý đặc thù di động:} App kiểm tra quyền vị trí và hiển thị hướng dẫn mở Cài đặt khi bị từ chối; chặn mở/thả Gem khi sai số GPS vượt ngưỡng 15\,m hoặc tọa độ cũ quá 30 giây; hỗ trợ gửi lại yêu cầu đăng Gem không tạo trùng nhờ \texttt{request\_id}; đồng thời tự động cuộn khi mở bàn phím và đồng bộ thanh điều hướng hệ thống Android.
 \end{itemize}
 
@@ -227,18 +227,182 @@ Repo mobile có \href{https://github.com/Musketeers-Party/Nep/blob/main/.github/
 
 \subsection{Thử trên người dùng ngoài nhóm}
 
-BTL3 yêu cầu ít nhất năm người ngoài nhóm trực tiếp dùng app. Với từng người, dùng mã ẩn danh và ghi phiên bản APK, thiết bị, nhiệm vụ, kết quả và số lần cần trợ giúp. Ba nhiệm vụ bám theo BTL2 là tìm và mở một Gem, đọc và giải thích Good/Trap, rồi đăng một lời nhắn để người khác tìm. Bổ sung câu hỏi người dùng có tự nguyện đi thêm để mở Gem và lời nhắn có đáng công không. Phân biệt hoàn thành nhiệm vụ được giao với việc chủ động chọn đi trong điều kiện bình thường.
+Nhóm thực hiện đánh giá với tối thiểu năm người dùng ngoài nhóm phát triển (đại diện nhóm người dùng trẻ/sinh viên sử dụng Android). Người tham gia tự cài đặt \texttt{Nep-1.1.3.apk}, thao tác trực tiếp trên thiết bị cá nhân theo kịch bản thống nhất dưới sự quan sát của nhóm (không hướng dẫn trước bước bấm) và trả lời phỏng vấn ngắn sau khi hoàn tất:
 
-\thieu{ngày và khu vực thử, số người tham gia, bảng kết quả ẩn danh theo nhiệm vụ, trích ý kiến và liên kết minh chứng được phép chia sẻ.} Bốn lượt dùng prototype BTL2 được báo cáo riêng.
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Chuẩn bị:} Người tham gia tải và cài đặt APK, tự cấp quyền vị trí, đăng nhập bằng Khách/Email/Google; khu vực thử nghiệm được bố trí sẵn Gem trong tầm đi bộ 30--100\,m và Gem ở xa hơn để kiểm tra dẫn đường.
+  \item \textbf{Nhiệm vụ 1 (Tìm, chỉ đường và mở khóa Gem):} Chọn một Gem trên bản đồ, quan sát khoảng cách (hoặc thử mở chỉ đường đi bộ Google Maps nếu Gem ở xa), di chuyển vào phạm vi 20\,m với sai số GPS $\le 15$\,m và nhấn giữ nút mở khóa 2 giây để đọc lời nhắn. \textit{Tiêu chí đạt:} mở được lời nhắn mà không cần giải thích lại luật khoảng cách.
+  \item \textbf{Nhiệm vụ 2 (Đọc, đánh giá và lưu Gem):} Giải thích tác dụng của hai nút \textit{Hay (+2 giờ)} và \textit{Không hay (-4 giờ)}, thực hiện bình chọn và lưu Gem vào Kho Gem. \textit{Tiêu chí đạt:} hiểu đúng hệ quả thời gian của từng nút và lưu thành công.
+  \item \textbf{Nhiệm vụ 3 (Thả Gem tại chỗ):} Mở màn hình \textit{Thả Gem}, chọn chủ đề, nhập lời nhắn và đăng Gem tại vị trí hợp lệ. \textit{Tiêu chí đạt:} Gem được đăng thành công hoặc người dùng hiểu thông báo nếu GPS đang kém/ngoài vùng.
+  \item \textbf{Quan sát và phỏng vấn sau thử nghiệm:} Ghi nhận mã ẩn danh (\texttt{U1}--\texttt{U5}), thiết bị, số lần cần hỗ trợ và điểm lúng túng/lỗi gặp phải; sau đó phỏng vấn nhanh 4 câu hỏi cố định:
+  \begin{enumerate}[leftmargin=14pt, nosep]
+    \item \textit{Bạn chấm mức độ dễ sử dụng và hài lòng của ứng dụng bao nhiêu điểm (thang 1--5)?}
+    \item \textit{Bạn có thấy ứng dụng thú vị/hữu ích và có sẵn sàng tự nguyện đi bộ thêm để mở Gem không?}
+    \item \textit{Khó khăn lớn nhất bạn gặp phải khi thao tác trên ứng dụng là gì?}
+    \item \textit{Bạn đề xuất chỉnh sửa hoặc bổ sung tính năng gì cho phiên bản tiếp theo?}
+  \end{enumerate}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{.06\textwidth}|p{.14\textwidth}|p{.14\textwidth}|p{.08\textwidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{blue!8}
+Mã & Thiết bị & 3 nhiệm vụ & Điểm & Ghi nhận quan sát \& Phản hồi\\
+\hline
+U1 & Realme Q3 Pro & Đạt 3/3 & 4/5 & Gặp khó khăn ban đầu khi ở trong nhà làm sai số GPS lên $\pm 21$\,m (vượt ngưỡng 15\,m) nên app chặn thả Gem cho tới khi ra chỗ thoáng (\figref{fig:u1-evidence}). Nhận xét app thú vị, có thể đi bộ thêm để mở Gem, nhưng khu vực mới nên còn ít Gem của người khác.\\
+\hline
+U2 & Xiaomi Redmi Note 12 & Đạt 3/3 & 4/5 & Bản đồ chưa đẹp mắt nhưng vị trí hiển thị khá chính xác. Thao tác săn, mở khóa và thả Gem hoạt động đúng như người dùng hình dung (\figref{fig:u2-evidence}).\\
+\hline
+U3 & OPPO Find X9 Ultra & Đạt 3/3 & 3/5 & Giao diện dùng nhiều màu nên hơi rối mắt. Các tính năng chính (cụm Gem, dẫn đường Google Maps) nhìn chung ổn (\figref{fig:u3-evidence}), nhưng một số thành phần trông như nút bấm mà khi chạm vào lại không có phản hồi rõ ràng.\\
+\hline
+U4 & Samsung S24 Ultra & Đạt 3/3 & 3/5 & Màn hình mở đầu giới thiệu ứng dụng nhưng chưa chỉ cho người mới biết nên làm gì trước. Khi thử thả Gem trong nhà, ứng dụng chặn thao tác vì sai số GPS vượt ngưỡng 15\,m (\figref{fig:u4-evidence}).\\
+\hline
+U5 & Xiaomi Redmi 12C & Đạt 3/3 & 4/5 & Các tính năng hoạt động đúng kỳ vọng (\figref{fig:u5-evidence}), nhưng trên bản đồ còn ít Gem. Việc phải chờ quản trị viên mời tham gia thử nghiệm để chủ động thả Gem làm giảm cảm giác bất ngờ khi khám phá.\\
+\hline
+\end{tabularx}
+\caption{Kết quả thử nghiệm người dùng ngoài nhóm trên bản Android \texttt{1.1.3}.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u1-q3-gps.png}
+  \par\smallskip{\footnotesize (a) Cảnh báo GPS $\pm 21$\,m khi thả Gem trong nhà.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u1-q3-map.png}
+  \par\smallskip{\footnotesize (b) Bản đồ hiển thị 4 Gem quanh vị trí.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u1-q3-vote.png}
+  \par\smallskip{\footnotesize (c) Mở khóa và bình chọn \textit{Hay (+2 giờ)}.}
+\end{minipage}
+\caption{Minh chứng thử nghiệm trực tiếp của U1 trên Realme Q3 Pro.}
+\label{fig:u1-evidence}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.235\linewidth}
+  \centering
+  \includegraphics[height=50mm,keepaspectratio]{img/user-u2-redmi-map.png}
+  \par\smallskip{\footnotesize (a) Định vị trong vòng 20\,m.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.235\linewidth}
+  \centering
+  \includegraphics[height=50mm,keepaspectratio]{img/user-u2-redmi-list.png}
+  \par\smallskip{\footnotesize (b) Danh sách 2 Gem gần.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.235\linewidth}
+  \centering
+  \includegraphics[height=50mm,keepaspectratio]{img/user-u2-redmi-hold.png}
+  \par\smallskip{\footnotesize (c) Nhấn giữ 2\,s (1\,m, $\pm 7$\,m).}
+\end{minipage}\hfill
+\begin{minipage}[t]{.235\linewidth}
+  \centering
+  \includegraphics[height=50mm,keepaspectratio]{img/user-u2-redmi-unlock.png}
+  \par\smallskip{\footnotesize (d) Mở khóa Gem thành công.}
+\end{minipage}
+\caption{Minh chứng thử nghiệm trực tiếp của U2 trên Xiaomi Redmi Note 12.}
+\label{fig:u2-evidence}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u3-oppo-map.png}
+  \par\smallskip{\footnotesize (a) Bản đồ cụm 7 Gem và 9 Gem còn hạn.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u3-oppo-locked.png}
+  \par\smallskip{\footnotesize (b) Gem ở xa 1,1\,km kèm nút dẫn đường.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u3-oppo-gmaps.png}
+  \par\smallskip{\footnotesize (c) Chỉ đường đi bộ 24 phút trên Google Maps.}
+\end{minipage}
+\caption{Minh chứng thử nghiệm trực tiếp của U3 trên OPPO Find X9 Ultra.}
+\label{fig:u3-evidence}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.42\linewidth}
+  \centering
+  \includegraphics[height=58mm,keepaspectratio]{img/user-u4-s24u-map.png}
+  \par\smallskip{\footnotesize (a) Bản đồ 1 Gem còn hạn trong vùng 20\,m.}
+\end{minipage}\hspace{12mm}
+\begin{minipage}[t]{.42\linewidth}
+  \centering
+  \includegraphics[height=58mm,keepaspectratio]{img/user-u4-s24u-gps.png}
+  \par\smallskip{\footnotesize (b) Chặn thả Gem khi GPS ở ngưỡng 15\,m.}
+\end{minipage}
+\caption{Minh chứng thử nghiệm trực tiếp của U4 trên Samsung S24 Ultra.}
+\label{fig:u4-evidence}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u5-12c-map.png}
+  \par\smallskip{\footnotesize (a) Bản đồ 2 Gem còn hạn trong vùng 20\,m.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u5-12c-list.png}
+  \par\smallskip{\footnotesize (b) Danh sách Gem gần (9\,m và 11\,m).}
+\end{minipage}\hfill
+\begin{minipage}[t]{.31\linewidth}
+  \centering
+  \includegraphics[height=54mm,keepaspectratio]{img/user-u5-12c-unlock.png}
+  \par\smallskip{\footnotesize (c) Mở khóa Gem chủ đề \textit{Ẩm thực}.}
+\end{minipage}
+\caption{Minh chứng thử nghiệm trực tiếp của U5 trên Xiaomi Redmi 12C.}
+\label{fig:u5-evidence}
+\end{figure}
 
 \subsection{Tương tác và độ tin cậy}
 
+Nhóm kết hợp **InfluxDB + Grafana** (tại bảng điều khiển \textit{Nép monitoring}) và **Sentry** để theo dõi đồng thời tương tác người dùng, độ tin cậy và hiệu năng phản hồi API trong khung thời gian 24 giờ thử nghiệm thực tế (UTC):
+
 \begin{enumerate}[leftmargin=*,itemsep=.35em]
-  \item \textbf{Tỷ lệ lượt săn mở được Gem.} Lấy số mã lượt săn duy nhất mở thành công chia cho số mã bắt đầu săn của cùng khoảng thời gian và phiên bản. \thieu{tử số, mẫu số, tỷ lệ, bộ lọc và ảnh dashboard.}
-  \item \textbf{Tỷ lệ phản hồi HTTP 5xx.} Lấy số phản hồi 5xx chia cho tổng số request API trong đợt dùng thử; ghi cách loại lưu lượng nội bộ nếu làm được. \thieu{số lỗi, số request, ảnh hoặc bản xuất Grafana.}
+  \item \textbf{Tương tác người dùng (InfluxDB + Grafana, \figref{fig:grafana-monitor}):} Hệ thống ghi nhận 7 tài khoản, 14 Gem đang hoạt động và 0 báo cáo vi phạm mở. Về sự kiện từ ứng dụng di động: \texttt{hunt\_started.v1} = 3, \texttt{unlock\_result.v1} = 8, \texttt{post\_result.v1} = 6 (\texttt{created}: 6) và \texttt{vote\_recorded.v1} = 2. \textit{Nhận xét \& giới hạn:} số lượt \texttt{unlock\_result.v1} (8) cao hơn \texttt{hunt\_started.v1} (3) do người dùng có thể bấm mở khóa trực tiếp khi đã ở gần Gem mà không cần đi qua bước bắt đầu săn từ xa; ngoài ra telemetry gửi theo cơ chế cố gắng gửi nên một phần sự kiện có thể không ghi nhận được khi mất mạng.
+  \item \textbf{Độ tin cậy kỹ thuật (Grafana \& Sentry Issue, \figref{fig:grafana-monitor}, \figref{fig:sentry-monitor}):} Trong tổng số \textbf{172 API requests} (tối đa 16 requests/phút), chỉ ghi nhận \textbf{1 phản hồi HTTP 5xx} (tỷ lệ lỗi máy chủ đạt \textbf{0,58\%}). Sự cố này tương ứng với lỗi \texttt{NEP-SERVER-2} (\texttt{HTTP 503: GET /healthz}) được Sentry tự động ghi nhận trên môi trường \texttt{production} kèm stack trace và đã được xử lý (\textit{Resolved}).
+  \item \textbf{Hiệu năng API \& Mobile (Sentry Traces, \figref{fig:sentry-monitor}):} Các request cấu hình nhẹ phản hồi gần như tức thời (\texttt{GET /v1/policy}: 0,06--0,40\,ms), tác vụ xác minh khởi tạo trên mobile mất 13,00--16,00\,ms, còn các tác vụ cần xác thực và truy vấn dữ liệu PostgreSQL có độ trễ chấp nhận được (\texttt{POST /v1/gems/:id/unlock}: 527,48\,ms; \texttt{GET /v1/users/me}: 775,94\,ms).
 \end{enumerate}
 
-Tỷ lệ mở thành công cho biết người dùng đi được đến bước đọc trong các lượt được ghi nhận. Nhật ký quan sát giúp giải thích việc dừng giữa chừng, chẳng hạn không hiểu bán kính hoặc GPS thiếu chính xác. HTTP 5xx là tín hiệu lỗi phía máy chủ; mất mạng ở thiết bị và các lần từ chối hợp lệ được xem riêng. Telemetry gửi theo cơ chế cố gắng gửi nên mất kết nối có thể làm thiếu sự kiện. Khi có dữ liệu, ghi phiên bản, khung giờ, số mẫu và phạm vi có thể suy luận.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.82\linewidth]{img/sentry/grafana-monitoring-dashboard.png}
+\caption{Bảng điều khiển \textit{Nép monitoring} trên Grafana (172 requests, 1 lỗi 5xx, 14 Gem hoạt động).}
+\label{fig:grafana-monitor}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.48\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{img/sentry/sentry-traces-performance.png}
+  \par\smallskip{\footnotesize Sentry Traces theo dõi thời gian phản hồi API và Mobile.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{img/sentry/sentry-issue-503.png}
+  \par\smallskip{\footnotesize Chi tiết sự cố \texttt{NEP-SERVER-2} (HTTP 503) trên Sentry.}
+\end{minipage}
+\caption{Giám sát hiệu năng (Traces) và bắt lỗi tự động (Issues) trên Sentry.}
+\label{fig:sentry-monitor}
+\end{figure}
 
 \subsection{Thay đổi sau đánh giá và việc còn lại}
 
@@ -249,7 +413,7 @@ Trong quá trình chạy thử nghiệm thực tế trên thiết bị Android, 
   \item \textbf{Quản lý tài khoản trong Hồ sơ:} Bỏ luồng tải ảnh đại diện khi dịch vụ lưu trữ chưa sẵn sàng, tập trung vào đổi tên người dùng (username), đổi mật khẩu và kiểm tra cập nhật APK trực tiếp từ GitHub Releases.
 \end{itemize}
 
-Các thay đổi trên đã được kiểm chứng lại trên bản phát hành \texttt{Nep-1.1.3.apk}. Đối với các hạng mục còn mở (như hỗ trợ thả Gem kèm giọng nói/ảnh, cổng thanh toán Nép Premium chính thức và mở rộng vùng hoạt động), nhóm ghi nhận trên \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project} cùng mức độ ưu tiên để triển khai ở các phiên bản tiếp theo. \thieu{bổ sung thêm cải tiến phát sinh (nếu có) sau khi hoàn tất đợt thử nghiệm 5 người ngoài nhóm.}
+Các thay đổi trên đã được kiểm chứng lại trên bản phát hành \texttt{Nep-1.1.3.apk} với 5/5 người dùng ngoài nhóm hoàn thành đủ 3 nhiệm vụ (điểm hài lòng trung bình 3,6/5). Đối với các góp ý từ đợt thử nghiệm (hướng dẫn tương tác cho người mới sau màn mở đầu, tăng phản hồi chạm ở các thẻ không bấm được, làm dịu bảng màu bản đồ và bổ sung Gem khởi tạo ở khu vực mới) cùng các hạng mục mở rộng (thả Gem kèm giọng nói/ảnh, cổng thanh toán Nép Premium chính thức), nhóm ghi nhận trên \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project} cùng mức độ ưu tiên để triển khai ở các phiên bản tiếp theo.
 
 \clearpage
 \section{Tuyên bố sử dụng AI (AI\_ASSISTANCE)}
@@ -284,12 +448,14 @@ Các mức L0--L3 mô tả mức độ tham gia thực tế theo quy định tro
 \section{Liên kết và minh chứng nộp bài}
 
 \begin{enumerate}[leftmargin=*,itemsep=.35em]
-  \item \textbf{Mã nguồn và tổ chức:} \href{https://github.com/Musketeers-Party}{Musketeers Party}; các repository \href{https://github.com/Musketeers-Party/Nep}{Nep}, \href{https://github.com/Musketeers-Party/Nep-Server}{Nep-Server} và \href{https://github.com/Musketeers-Party/Landing-page}{Landing-page}.
-  \item \textbf{Quản lý dự án:} \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project} và \href{https://github.com/Musketeers-Party/Nep/wiki}{Wiki Nép}.
-  \item \textbf{APK phát hành:} Phiên bản \texttt{1.1.3} tại \href{https://github.com/Musketeers-Party/Nep/releases}{GitHub Releases}; link tải trực tiếp \href{https://github.com/Musketeers-Party/Nep/releases/download/1.1.3/Nep-1.1.3.apk}{Nep-1.1.3.apk}.
-  \item \textbf{Kênh công bố:} \href{https://musketeers-party.github.io/Landing-page/}{Product Landing Page} và \href{https://musketeers-party.github.io/Landing-page/assets/Musketeers-Party_poster.pdf}{Poster khổ A0 (PDF)}.
-  \item \textbf{Thiết kế BTL2:} \href{https://www.figma.com/design/13LID0lHLzuL0ATd4QHMAS/N\%C3\%A9p-\%E2\%80\%93-Hidden-Gems-\%C2\%B7-UI-UX-App?node-id=2-2&t=CoteTMfZiu9qHRuT-1}{Figma Design}, \href{https://www.figma.com/proto/13LID0lHLzuL0ATd4QHMAS/N\%C3\%A9p-\%E2\%80\%93-Hidden-Gems-\%C2\%B7-UI-UX-App?node-id=2-2&t=CoteTMfZiu9qHRuT-1}{Figma Prototype} và \href{https://www.behance.net/gallery/259006893/Np-Hidden-Gems-UIUX-Mobile-App-Case-Study}{Behance Case Study}.
-  \item \textbf{Kiểm thử và người dùng:} \thieu{biên bản kiểm thử Android 13 và hồ sơ thử nghiệm trên tối thiểu 5 người ngoài nhóm đã ẩn danh.}
-  \item \textbf{Giám sát:} \href{https://github.com/Musketeers-Party/Nep-Server/blob/main/telemetry/grafana/dashboards/telemetry.json}{Cấu hình dashboard}. \thieu{ảnh hoặc bản xuất số liệu pilot cho giảng viên.}
-  \item \textbf{Công bố AI:} \href{https://github.com/Musketeers-Party/Nep/blob/main/AI_ASSISTANCE.md}{Nep AI\_ASSISTANCE.md}.
+  \item \textbf{GitHub Organization và các repository:} \href{https://github.com/Musketeers-Party}{Musketeers Party}; các repository \href{https://github.com/Musketeers-Party/Nep}{Nep}, \href{https://github.com/Musketeers-Party/Nep-Server}{Nep-Server} và \href{https://github.com/Musketeers-Party/Landing-page}{Landing-page}.
+  \item \textbf{GitHub Project:} \href{https://github.com/orgs/Musketeers-Party/projects/1}{GitHub Project} và \href{https://github.com/Musketeers-Party/Nep/wiki}{Wiki Nép}.
+  \item \textbf{Android APK:} Tải và cài đặt tại \href{https://github.com/Musketeers-Party/Nep/releases}{GitHub Releases}.
+  \item \textbf{Product landing page:} \href{https://musketeers-party.github.io/Landing-page/}{Product Landing Page} (đã cập nhật và truy cập công khai).
+  \item \textbf{Product showcase poster:} \href{https://musketeers-party.github.io/Landing-page/assets/Musketeers-Party_poster.pdf}{Poster khổ A0 (PDF)}.
+  \item \textbf{Figma và Behance:} \href{https://www.figma.com/design/13LID0lHLzuL0ATd4QHMAS/N\%C3\%A9p-\%E2\%80\%93-Hidden-Gems-\%C2\%B7-UI-UX-App?node-id=2-2&t=CoteTMfZiu9qHRuT-1}{Figma Design}, \href{https://www.figma.com/proto/13LID0lHLzuL0ATd4QHMAS/N\%C3\%A9p-\%E2\%80\%93-Hidden-Gems-\%C2\%B7-UI-UX-App?node-id=2-2&t=CoteTMfZiu9qHRuT-1}{Figma Prototype} và \href{https://www.behance.net/gallery/259006893/Np-Hidden-Gems-UIUX-Mobile-App-Case-Study}{Behance Case Study}.
+  \item \textbf{Bằng chứng kiểm thử:} Kết quả kiểm tra tĩnh, các ca kiểm thử trên bản Android \texttt{1.1.3} và kiểm thử chéo hai thiết bị (Mục~3.1--3.2).
+  \item \textbf{Bằng chứng đánh giá người dùng:} Kết quả quan sát, phỏng vấn và 12 ảnh minh chứng thử nghiệm trực tiếp từ 5 người dùng ngoài nhóm (U1--U5, Mục~4.1, \figref{fig:u1-evidence}--\figref{fig:u5-evidence}).
+  \item \textbf{Giám sát ứng dụng (Monitoring):} Số liệu và bằng chứng từ InfluxDB/Grafana và Sentry (Mục~4.2, \figref{fig:grafana-monitor}, \figref{fig:sentry-monitor}); cấu hình dashboard tại \href{https://github.com/Musketeers-Party/Nep-Server/blob/main/telemetry/grafana/dashboards/telemetry.json}{Nep-Server telemetry}.
+  \item \textbf{Tài liệu khai báo AI:} Mục~5 trong báo cáo và \href{https://github.com/Musketeers-Party/Nep/blob/main/AI_ASSISTANCE.md}{Nep AI\_ASSISTANCE.md}.
 \end{enumerate}
