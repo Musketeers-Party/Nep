@@ -6,7 +6,6 @@ import { useMemo, useRef, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -211,9 +210,7 @@ export function DropGemScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <AmbientGlow color="#9b2f7e" secondaryColor="#4f267d" cy="22%" opacity={0.26} />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         {/* Header */}
         <View style={styles.header}>
           <Pressable

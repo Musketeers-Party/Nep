@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -103,13 +104,15 @@ export function Page({
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
       {backdrop ?? <AmbientGlow />}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
-        <View style={[styles.page, alignCenter && styles.center]}>
-          {header}
-          <View style={[styles.content, alignCenter && styles.centerContent]}>{children}</View>
-          {footer && <View style={styles.footer}>{footer}</View>}
-        </View>
-      </ScrollView>
+      <KeyboardAvoidingView behavior="padding" style={styles.keyboard}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+          <View style={[styles.page, alignCenter && styles.center]}>
+            {header}
+            <View style={[styles.content, alignCenter && styles.centerContent]}>{children}</View>
+            {footer && <View style={styles.footer}>{footer}</View>}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -231,6 +234,7 @@ export function errorMessage(error: unknown) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.bg },
+  keyboard: { flex: 1 },
   scroll: { flexGrow: 1 },
   page: {
     flexGrow: 1,

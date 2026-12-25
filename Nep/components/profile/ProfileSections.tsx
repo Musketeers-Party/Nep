@@ -5,7 +5,6 @@ import {
   Alert,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -132,9 +131,7 @@ export function ChangeUsernameModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={resetAndClose}>
-      <KeyboardAvoidingView
-        style={styles.backdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior="padding">
         <Pressable style={styles.backdropTouch} onPress={resetAndClose}>
           <Pressable style={styles.sheet} onPress={() => undefined}>
             <View style={styles.handle} />
@@ -246,9 +243,7 @@ export function ChangePasswordModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={resetAndClose}>
-      <KeyboardAvoidingView
-        style={styles.backdrop}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior="padding">
         <Pressable style={styles.backdropTouch} onPress={resetAndClose}>
           <Pressable style={styles.sheet} onPress={() => undefined}>
             <View style={styles.handle} />
