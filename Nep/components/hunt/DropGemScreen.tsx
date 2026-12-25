@@ -7,7 +7,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { uuidv7 } from 'uuidv7';
 
+import { FormScrollView } from '~/components/FormScrollView';
 import { Action, AmbientGlow, palette, typography } from '~/components/onboarding/UI';
 import { createGem } from '~/store/gems';
 import { useAppDispatch, useAppSelector } from '~/store/store';
@@ -230,10 +230,7 @@ export function DropGemScreen() {
           </Pressable>
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+        <FormScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           {/* Mini-map preview + GPS accuracy pill */}
           <View style={styles.miniMapCard}>
             <NeonMapCanvas
@@ -412,7 +409,7 @@ export function DropGemScreen() {
               onPress={handleSubmit}
             />
           </View>
-        </ScrollView>
+        </FormScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -577,6 +574,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     minHeight: 104,
+    maxHeight: 176,
   },
   composerFooter: {
     flexDirection: 'row',

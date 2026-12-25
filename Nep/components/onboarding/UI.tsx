@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +15,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { FormScrollView } from '~/components/FormScrollView';
 
 export const palette = {
   bg: '#0b0714',
@@ -105,13 +106,13 @@ export function Page({
       <StatusBar style="light" />
       {backdrop ?? <AmbientGlow />}
       <KeyboardAvoidingView behavior="padding" style={styles.keyboard}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+        <FormScrollView contentContainerStyle={styles.scroll}>
           <View style={[styles.page, alignCenter && styles.center]}>
             {header}
             <View style={[styles.content, alignCenter && styles.centerContent]}>{children}</View>
             {footer && <View style={styles.footer}>{footer}</View>}
           </View>
-        </ScrollView>
+        </FormScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
