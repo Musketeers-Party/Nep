@@ -44,7 +44,8 @@ export function UnlockedGemScreen() {
   const policy = useAppSelector((s) => s.nep.policy) ?? DEFAULT_POLICY;
 
   const [imageUri, setImageUri] = useState<string | null>(null);
-  const [voting, setVoting] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [voting, setVoting] = useState<Choice | null>(null);
   const [saved, setSaved] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [reporting, setReporting] = useState(false);
@@ -96,17 +97,21 @@ export function UnlockedGemScreen() {
   const meta = getCategoryMeta(detail.category);
   const goodHours = Math.round(policy.good_delta_seconds / 3600);
   const trapHours = Math.abs(Math.round(policy.trap_delta_seconds / 3600));
+  const remainingMs = Math.max(0, new Date(detail.expires_at).getTime() - nowMs);
+  const baseTtlMs = Math.max(1, policy.base_ttl_seconds * 1000);
+  const expiryPercent = Math.max(0, Math.min(100, (remainingMs / baseTtlMs) * 100));
 
   async function handleVote(choice: Choice) {
     if (!detail || voting || detail.rating) return;
-    setVoting(true);
+    setVoting(choice);
     try {
       await dispatch(rateGem(detail.id, { choice }));
+      setNowMs(Date.now());
       trackVoteRecorded(choice);
     } catch (err) {
       showAlert('ratingFailed', errorMessage(err));
     } finally {
-      setVoting(false);
+      setVoting(null);
     }
   }
 
@@ -189,7 +194,6 @@ export function UnlockedGemScreen() {
               <Text style={styles.authorName}>
                 {detail.seeded ? t('common.official') : t('unlocked.stranger')}
               </Text>
-              <Text style={styles.authorSub}>{t('unlocked.anonymous')}</Text>
             </View>
           </View>
 
@@ -201,7 +205,7 @@ export function UnlockedGemScreen() {
               </View>
             </View>
             <View style={styles.expiryTrack}>
-              <View style={styles.expiryFill} />
+              <View style={[styles.expiryFill, { width: `${expiryPercent}%` }]} />
             </View>
           </View>
         </View>
@@ -213,10 +217,10 @@ export function UnlockedGemScreen() {
 
           <View style={styles.voteRow}>
             <Pressable
-              disabled={voting || Boolean(detail.rating)}
+              disabled={Boolean(voting) || Boolean(detail.rating)}
               onPress={() => void handleVote('good')}
               style={[styles.voteBtn, detail.rating === 'good' && styles.voteBtnGoodActive]}>
-              {voting && !detail.rating ? (
+              {voting === 'good' ? (
                 <ActivityIndicator color={palette.cyan} size="small" />
               ) : (
                 <>
@@ -234,18 +238,24 @@ export function UnlockedGemScreen() {
             </Pressable>
 
             <Pressable
-              disabled={voting || Boolean(detail.rating)}
+              disabled={Boolean(voting) || Boolean(detail.rating)}
               onPress={() => void handleVote('trap')}
               style={[styles.voteBtn, detail.rating === 'trap' && styles.voteBtnTrapActive]}>
-              <Ionicons
-                name="warning-outline"
-                size={20}
-                color={detail.rating === 'trap' ? '#f87171' : palette.text}
-              />
-              <Text style={styles.voteBtnTitle}>{t('common.trap')}</Text>
-              <Text style={styles.voteBtnDelta}>
-                {t('unlocked.delta', { hours: `−${trapHours}` })}
-              </Text>
+              {voting === 'trap' ? (
+                <ActivityIndicator color={palette.pink} size="small" />
+              ) : (
+                <>
+                  <Ionicons
+                    name="warning-outline"
+                    size={20}
+                    color={detail.rating === 'trap' ? '#f87171' : palette.text}
+                  />
+                  <Text style={styles.voteBtnTitle}>{t('common.trap')}</Text>
+                  <Text style={styles.voteBtnDelta}>
+                    {t('unlocked.delta', { hours: `−${trapHours}` })}
+                  </Text>
+                </>
+              )}
             </Pressable>
           </View>
 
@@ -479,7 +489,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   expiryFill: {
-    width: '72%',
     height: '100%',
     borderRadius: 999,
     backgroundColor: palette.cyan,
@@ -531,8 +540,9 @@ const styles = StyleSheet.create({
   votedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    padding: 12,
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     borderRadius: 14,
     backgroundColor: 'rgba(34, 197, 94, 0.12)',
     borderWidth: 1,
@@ -544,8 +554,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(248, 113, 113, 0.4)',
   },
   votedBannerText: {
+    flex: 1,
     color: '#86efac',
     fontSize: 12.5,
+    lineHeight: 18,
     fontWeight: '700',
   },
   bottomActions: {
