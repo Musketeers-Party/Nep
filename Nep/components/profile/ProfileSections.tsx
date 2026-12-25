@@ -6,12 +6,12 @@ import {
   KeyboardAvoidingView,
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
+import { FormScrollView } from '~/components/FormScrollView';
 import { Action, errorMessage, Field, palette } from '~/components/onboarding/UI';
 import { useAppDispatch } from '~/store/store';
 import { changeUsername } from '~/store/users';
@@ -142,7 +142,7 @@ export function ChangeUsernameModal({
               </Pressable>
             </View>
 
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <FormScrollView showsVerticalScrollIndicator={false}>
               <View style={styles.body}>
                 <Field
                   label={t('profile.usernameLabel')}
@@ -162,7 +162,7 @@ export function ChangeUsernameModal({
                   onPress={handleSubmit}
                 />
               </View>
-            </ScrollView>
+            </FormScrollView>
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
@@ -254,7 +254,7 @@ export function ChangePasswordModal({
               </Pressable>
             </View>
 
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <FormScrollView showsVerticalScrollIndicator={false}>
               <View style={styles.body}>
                 <Field
                   label={t('profile.oldPasswordLabel')}
@@ -290,7 +290,7 @@ export function ChangePasswordModal({
                   onPress={handleSubmit}
                 />
               </View>
-            </ScrollView>
+            </FormScrollView>
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
