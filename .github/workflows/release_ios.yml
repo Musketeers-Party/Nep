@@ -1,0 +1,140 @@
+name: Release iOS
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+    defaults:
+      run:
+        working-directory: Nep
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - run: npm install --global pnpm@12.29.0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: Nep/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify secrets
+        run: |
+          : "${EXPO_PUBLIC_API_BASE_URL:?Missing EXPO_PUBLIC_API_BASE_URL secret}"
+          : "${EXPO_PUBLIC_SUPABASE_URL:?Missing EXPO_PUBLIC_SUPABASE_URL secret}"
+          : "${EXPO_PUBLIC_SUPABASE_ANON_KEY:?Missing EXPO_PUBLIC_SUPABASE_ANON_KEY secret}"
+
+          node <<'NODE'
+          const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+          let anon = false;
+          try {
+            anon = JSON.parse(Buffer.from(key.split('.')[1], 'base64url')).role === 'anon';
+          } catch {}
+          if (!key.startsWith('sb_publishable_') && !anon) {
+            throw new Error('Use a Supabase publishable or legacy anon key for iOS.');
+          }
+          NODE
+
+      - name: Set app version
+        env:
+          UPLOAD_SOURCEMAPS: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+        run: |
+          VERSION="0.0.0"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then VERSION="${GITHUB_REF_NAME#v}"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          # Khác với Android (versionCode là integer), expo.ios.buildNumber phải là string.
+          jq --arg version "$VERSION" --arg code "$GITHUB_RUN_NUMBER" \
+            '.expo.version = $version
+             | .expo.ios.buildNumber = $code
+             | if (.expo.plugins // [] | any(type == "array" and .[0] == "@sentry/react-native/expo")) then
+                 (.expo.plugins[] | select(type == "array" and .[0] == "@sentry/react-native/expo"))[1].disableAutoUpload = (env.UPLOAD_SOURCEMAPS != "true")
+               else
+                 .
+               end' app.json > app.tmp
+          mv app.tmp app.json
+
+      - name: Prebuild React Native (iOS)
+        env:
+          NODE_ENV: production
+        run: pnpm exec expo prebuild --platform ios --no-install --template expo-template-bare-minimum@sdk-56
+
+      - name: Install CocoaPods
+        working-directory: Nep/ios
+        run: |
+          xcodebuild -version
+          pod --version
+          pod install
+
+      - name: Build unsigned IPA
+        working-directory: Nep/ios
+        env:
+          NODE_ENV: production
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' -exec basename {} \; | head -n 1)
+          test -n "$WORKSPACE" || { echo "No .xcworkspace found in Nep/ios"; exit 1; }
+          SCHEME="${WORKSPACE%.xcworkspace}"
+          echo "Using workspace=$WORKSPACE, scheme=$SCHEME"
+
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP_PATH" || { echo "Built .app not found"; exit 1; }
+
+          STAGE="$RUNNER_TEMP/ipa-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload" "$GITHUB_WORKSPACE/dist"
+          cp -R "$APP_PATH" "$STAGE/Payload/"
+
+          cd "$STAGE"
+          zip -qry "$GITHUB_WORKSPACE/dist/Nep-${VERSION}-unsigned.ipa" Payload
+
+          cd "$GITHUB_WORKSPACE/dist"
+          sha256sum *.ipa > SHA256SUMS-ios.txt
+
+      - name: Attest build provenance
+        if: github.ref_type == 'tag'
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/*.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nep-iOS-${{ env.VERSION }}
+          path: dist/*
+          if-no-files-found: error
